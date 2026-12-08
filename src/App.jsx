@@ -5995,6 +5995,7 @@ function SharedAccountsAdmin() {
   const [expanded, setExpanded] = useState(null);
   const [newAcc, setNewAcc] = useState({ service: "", login_email: "", login_password: "", note: "" });
   const [passDrafts, setPassDrafts] = useState({});
+  const [emailDrafts, setEmailDrafts] = useState({});
   const [noteDrafts, setNoteDrafts] = useState({});
   const [memberForm, setMemberForm] = useState({ name: "", phone: "", pin: "", months: 1, days: "", room_name: "", room_password: "", exact_date: "" });
   const [lastAdded, setLastAdded] = useState(null);
@@ -6344,6 +6345,14 @@ function SharedAccountsAdmin() {
     if (error) return flashMsg("Xəta: " + error.message);
     setAccounts((list) => list.map((a) => (a.id === id ? data : a)));
     if (okText) flashMsg(okText);
+  }
+
+  async function saveEmail(acc) {
+    const email = (emailDrafts[acc.id] ?? acc.login_email).trim();
+    if (!email) return flashMsg("Mail boş ola bilməz.");
+    if (email === acc.login_email) return flashMsg("Mail dəyişməyib.");
+    // Yalnız maili düzəlt — slug/link toxunulmur, müştəri girişi pozulmur
+    await updateAccount(acc.id, { login_email: email }, "Mail yeniləndi ✓");
   }
 
   async function savePassword(acc) {
@@ -6865,6 +6874,21 @@ function SharedAccountsAdmin() {
                             <code style={{ fontSize: 12, wordBreak: "break-all", flex: 1 }}>{skyAccountLink(acc.slug)}</code>
                             <button style={S.mini} onClick={async () => (await skyCopy(skyAccountLink(acc.slug))) && flashMsg("Link kopyalandı ✓")}>
                               <Copy size={12} /> Kopyala
+                            </button>
+                          </div>
+                        </div>
+
+                        <div>
+                          <div style={S.small}>Mail / login</div>
+                          <div style={{ ...S.row, marginTop: 4, flexWrap: "nowrap" }}>
+                            <input
+                              style={S.input}
+                              autoCapitalize="none"
+                              value={emailDrafts[acc.id] ?? acc.login_email}
+                              onChange={(e) => setEmailDrafts({ ...emailDrafts, [acc.id]: e.target.value })}
+                            />
+                            <button className="ab-btn ab-btn-gold" style={{ whiteSpace: "nowrap" }} onClick={() => saveEmail(acc)}>
+                              Yadda saxla
                             </button>
                           </div>
                         </div>
