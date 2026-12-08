@@ -3970,6 +3970,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resolvedSlug, setResolvedSlug] = useState(null); // köçürülübsə cari hesabın slug-u
   const [copied, setCopied] = useState("");
   const [whatsapp, setWhatsapp] = useState("517873090");
   const [codeCopied, setCodeCopied] = useState(-1);
@@ -4109,22 +4110,39 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
       p_phone: ph,
       p_pin: String(pn).trim(),
     });
-    setLoading(false);
-    if (err) return setError("Bağlantı xətası. Bir az sonra yenidən yoxlayın.");
+    if (err) { setLoading(false); return setError("Bağlantı xətası. Bir az sonra yenidən yoxlayın."); }
     const st = data?.status;
     if (st === "ok" || st === "expired") {
+      setLoading(false);
       localStorage.setItem(storageKey, JSON.stringify({ phone: ph, pin: String(pn).trim() }));
       setResult(data);
+      return;
+    }
+    // Bu maildə tapılmadı — bəlkə başqa hesaba köçürülüb? Nömrə+PIN ilə cari hesabı tap (köhnə link də işləsin).
+    if (st === "wrong") {
+      try {
+        const { data: pl } = await supabase.rpc("portal_lookup", { p_phone: ph, p_pin: String(pn).trim() });
+        if (pl?.status === "ready" && pl.slug && pl.slug !== slug) {
+          const { data: d2, error: e2 } = await supabase.rpc("get_shared_account", { p_slug: pl.slug, p_phone: ph, p_pin: String(pn).trim() });
+          if (!e2 && (d2?.status === "ok" || d2?.status === "expired")) {
+            setResolvedSlug(pl.slug);
+            setLoading(false);
+            localStorage.setItem(storageKey, JSON.stringify({ phone: ph, pin: String(pn).trim() }));
+            setResult(d2);
+            return;
+          }
+        }
+      } catch {}
+    }
+    setLoading(false);
+    setResult(null);
+    if (st === "wrong") {
+      localStorage.removeItem(storageKey);
+      setError("Nömrə və ya PIN səhvdir. Linki sizə göndərdiyimiz mesajdakı PIN-i yazın.");
+    } else if (st === "blocked") {
+      setError("Çox səhv cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın.");
     } else {
-      setResult(null);
-      if (st === "wrong") {
-        localStorage.removeItem(storageKey);
-        setError("Nömrə və ya PIN səhvdir. Linki sizə göndərdiyimiz mesajdakı PIN-i yazın.");
-      } else if (st === "blocked") {
-        setError("Çox səhv cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın.");
-      } else {
-        setError("Bu link aktiv deyil. Yeni link üçün bizə yazın.");
-      }
+      setError("Bu link aktiv deyil. Yeni link üçün bizə yazın.");
     }
   }
 
@@ -4205,7 +4223,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     // Sorğunu yarat (admin görsün)
     try {
       await supabase.rpc("create_renewal_request", {
-        p_slug: slug, p_phone: phone, p_months: renewPlan.months,
+        p_slug: resolvedSlug || slug, p_phone: phone, p_months: renewPlan.months,
         p_amount: Number(renewPlan.amount), p_gifts: gifts, p_receipt_url: receiptUrl,
       });
     } catch {}
@@ -5940,6 +5958,8 @@ function SharedAccountsAdmin() {
   const [tab, setTab] = useState("accounts");
   const [accounts, setAccounts] = useState([]);
   const [members, setMembers] = useState([]);
+  const [movingId, setMovingId] = useState(null);   // hansı üzv "hesabı dəyiş" rejimindədir
+  const [moveTarget, setMoveTarget] = useState(""); // seçilən hədəf hesab id
   const [logs, setLogs] = useState([]);
   const [codes, setCodes] = useState([]);
   const [contracts, setContracts] = useState([]);
@@ -6384,6 +6404,18 @@ function SharedAccountsAdmin() {
     if (okText) flashMsg(okText);
   }
 
+  // Nömrəni başqa hesaba (mailə) KÖÇÜR — PIN, link və #hesabgiris girişi dəyişmir
+  async function moveMember(m, newAccId) {
+    if (!newAccId || String(newAccId) === String(m.account_id)) { setMovingId(null); setMoveTarget(""); return; }
+    const clash = members.find((x) => String(x.account_id) === String(newAccId) && x.phone === m.phone && x.id !== m.id);
+    if (clash) return flashMsg("Bu nömrə hədəf hesabda artıq var — əvvəlcə oradan silin.");
+    const { data, error } = await supabase.from("account_members").update({ account_id: newAccId }).eq("id", m.id).select().single();
+    if (error) return flashMsg("Xəta: " + error.message);
+    setMembers((l) => l.map((x) => (x.id === m.id ? data : x)));
+    setMovingId(null); setMoveTarget("");
+    flashMsg("Hesab dəyişdi ✓ Nömrə, PIN və #hesabgiris girişi eyni qaldı");
+  }
+
   async function deleteMember(m) {
     if (!window.confirm(`+${m.phone} bu hesabdan silinsin?`)) return;
     const { error } = await supabase.from("account_members").delete().eq("id", m.id);
@@ -6394,9 +6426,10 @@ function SharedAccountsAdmin() {
   function inviteText(m, acc) {
     return (
       `Salam${m.name ? " " + m.name : ""}! ${acc.service || "Hesab"} məlumatlarınız bu linkdədir:\n` +
-      `${skyAccountLink(acc.slug)}\n\n` +
+      `${SKY_SITE_URL}/#hesabgiris\n\n` +
+      `Linkə girin, aşağıdakı nömrə və PIN ilə daxil olun:\n` +
       `Nömrə: +${m.phone}\nPIN: ${m.pin}\n\n` +
-      `Əgər Netflix şifrəsi dəyişərsə artıq bizə yazmadan burdakı linkdən yeni şifrənizi əldə edə bilərsiniz. Avtomatik şəkildə burada qeyd olunacaq.\n\n` +
+      `Əgər şifrə dəyişərsə artıq bizə yazmadan burdakı linkdən yeni şifrənizi əldə edə bilərsiniz. Avtomatik şəkildə burada qeyd olunacaq.\n\n` +
       `Abunəlik bitmə tarixi: ${skyFmtDate(m.expires_at, false)}`
     );
   }
@@ -6590,10 +6623,36 @@ function SharedAccountsAdmin() {
           >
             <KeyRound size={12} /> Otaq
           </button>
+          <button style={S.mini} onClick={() => { setMovingId(movingId === m.id ? null : m.id); setMoveTarget(""); }}>
+            <RotateCw size={12} /> Hesabı dəyiş
+          </button>
           <button style={{ ...S.mini, color: "var(--gold)" }} onClick={() => deleteMember(m)}>
             <Trash2 size={12} /> Sil
           </button>
         </div>
+        {movingId === m.id && (
+          <div style={{ marginTop: 8, padding: 10, border: "1px solid var(--line)", borderRadius: 8, background: "var(--bg)" }}>
+            <div style={{ ...S.small, marginBottom: 6 }}>
+              Bu nömrəni hansı hesaba (mailə) köçürüm? <b>PIN, link və #hesabgiris girişi dəyişməyəcək.</b>
+            </div>
+            <select style={{ ...S.input, marginBottom: 8 }} value={moveTarget} onChange={(e) => setMoveTarget(e.target.value)}>
+              <option value="">— Hesab (mail) seçin —</option>
+              {accounts
+                .filter((a) => String(a.id) !== String(m.account_id))
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {(a.service ? a.service + " — " : "") + a.login_email + " (" + (membersByAcc[a.id] || []).length + " nəfər)"}
+                  </option>
+                ))}
+            </select>
+            <div style={S.row}>
+              <button style={{ ...S.mini, background: "var(--gold)", color: "#fff", borderColor: "var(--gold)" }} disabled={!moveTarget} onClick={() => moveMember(m, moveTarget)}>
+                <CheckCircle2 size={12} /> Təsdiq et
+              </button>
+              <button style={S.mini} onClick={() => { setMovingId(null); setMoveTarget(""); }}>Ləğv</button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
