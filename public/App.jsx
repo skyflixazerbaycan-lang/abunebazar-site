@@ -868,6 +868,25 @@ function HomePage({ go, products, onAdd, lang, t, reviews, onOpenReviews, favori
         </div>
       </div>
 
+      {/* ⚡ SKYFLIX RUNNERS — onlayn 3D oyun */}
+      <a href={`${SKY_SITE_URL}/skyflix-runners.html`}
+         style={{ display:"block", textDecoration:"none", margin:"8px auto 0", maxWidth:1120,
+           borderRadius:22, padding:"22px 24px", color:"#fff", position:"relative", overflow:"hidden",
+           background:"linear-gradient(135deg,#1a0033,#2a0050 55%,#120028)",
+           border:"1px solid rgba(176,38,255,.5)",
+           boxShadow:"0 16px 44px rgba(176,38,255,.32), inset 0 0 44px rgba(0,229,255,.08)" }}>
+        <div style={{ fontSize:13, letterSpacing:2, color:"#9ad7ff" }}>🎮 ONLAYN OYUN</div>
+        <div style={{ fontSize:28, fontWeight:900, margin:"4px 0",
+          background:"linear-gradient(90deg,#00e5ff,#b026ff,#ff2ea6)",
+          WebkitBackgroundClip:"text", backgroundClip:"text", color:"transparent" }}>
+          ⚡ SKYFLIX RUNNERS
+        </div>
+        <div style={{ fontSize:14.5, color:"#c9b8ff" }}>3 nəfərlik onlayn yarış — dostlarını çağır, maneələri keç, qalib ol!</div>
+        <span style={{ marginTop:14, display:"inline-block", padding:"10px 20px", borderRadius:12,
+          fontWeight:800, background:"linear-gradient(135deg,#b026ff,#ff2ea6)",
+          boxShadow:"0 8px 22px rgba(255,46,166,.4)" }}>🎮 İNDİ OYNA</span>
+      </a>
+
       <Reveal className="ab-trustbadges">
         <div className="ab-trustbadge">
           <BadgeCheck size={20} strokeWidth={1.75} />
@@ -3193,9 +3212,9 @@ function LiveChatButton({ settings }) {
 // Saytın arxa fon musiqi playlisti — YouTube video ID-ləri (sırayla çalınır, təkrarlanır).
 // Mahnıları dəyişmək üçün bu siyahını yenilə.
 // Zəfər Günü (8 Noyabr) teması — 20 Noyabra qədər aktiv
-const VICTORY = (() => { try { return Date.now() < new Date("2026-11-20T00:00:00+04:00").getTime(); } catch { return false; } })();
-const SITE_PLAYLIST = VICTORY ? ["pacadC0gjuo"] : ["PSxCaYZpl1o"];
-const SITE_MUSIC_START = VICTORY ? 46 : 0;
+const VICTORY = false; // 8 Noyabr Zəfər Günü teması söndürüldü (əvvəlki hala qaytarıldı)
+const SITE_PLAYLIST = ["PSxCaYZpl1o"];
+const SITE_MUSIC_START = 0;
 
 function VideoWidget({ videoIds }) {
   const ids = Array.isArray(videoIds) ? videoIds.filter(Boolean) : [videoIds].filter(Boolean);
@@ -3285,6 +3304,30 @@ function VideoWidget({ videoIds }) {
         </button>
       )}
     </>
+  );
+}
+
+function VictoryMusic() {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const a = new Audio("/zefer.mp3"); a.loop = true; a.volume = 0.6; a.preload = "auto"; ref.current = a;
+    a.onplay = () => setPlaying(true); a.onpause = () => setPlaying(false);
+    const go = () => { a.play().catch(() => {}); };
+    a.play().catch(() => {});
+    window.addEventListener("click", go); window.addEventListener("touchstart", go, { passive: true });
+    window.addEventListener("keydown", go); window.addEventListener("scroll", go, { passive: true });
+    return () => {
+      window.removeEventListener("click", go); window.removeEventListener("touchstart", go);
+      window.removeEventListener("keydown", go); window.removeEventListener("scroll", go);
+      try { a.pause(); } catch (e) {}
+    };
+  }, []);
+  return (
+    <button className="ab-music-btn" title="Zəfər marşı"
+      onClick={() => { const a = ref.current; if (!a) return; if (a.paused) a.play().catch(() => {}); else a.pause(); }}>
+      {playing ? <Pause size={20} /> : <Play size={20} />}
+    </button>
   );
 }
 
@@ -3760,19 +3803,42 @@ function VictoryFlag({ w = 210, cls = "" }) {
   );
 }
 const VC_CSS = `
-  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&display=swap');
   .vc-fx{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
-  .vc-fw{position:fixed;width:6px;height:6px;z-index:2;}
-  .vc-fw span{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;opacity:0;
-    filter:drop-shadow(0 0 6px rgba(255,255,255,.5));animation:vcburst 3.4s ease-out infinite;}
-  @keyframes vcburst{0%{transform:translate(0,0) scale(1);opacity:0}6%{opacity:1}55%{opacity:1}
-    100%{transform:translate(var(--tx),var(--ty)) scale(.2);opacity:0}}
-  .vc-spark{position:fixed;color:#f2d06b;font-size:15px;opacity:0;filter:drop-shadow(0 0 8px rgba(242,208,107,.7));animation:vctw 2.6s ease-in-out infinite;}
-  @keyframes vctw{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
-  .vc-flag{filter:drop-shadow(0 10px 22px rgba(0,0,0,.45));}
-  .vc-banner{position:relative;z-index:5;width:100%;max-width:480px;margin:0 auto 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 4px 2px;}
-  .vc-title{font-family:'Playfair Display','Space Grotesk',serif;font-weight:800;font-size:clamp(18px,4.6vw,24px);color:#f3d680;text-shadow:0 2px 16px rgba(226,160,30,.45);letter-spacing:.3px;}
-  .vc-msg{font-size:13.5px;line-height:1.55;color:#eef3fb;max-width:430px;background:rgba(10,16,30,.5);border:1px solid rgba(242,208,107,.35);border-radius:12px;padding:10px 14px;}
+  .vc-mote{position:fixed;bottom:-12px;width:4px;height:4px;border-radius:50%;
+    background:radial-gradient(circle,#ffe9a8,#e8b84a);opacity:0;filter:drop-shadow(0 0 6px rgba(232,184,74,.8));
+    animation:vcrise linear infinite;}
+  @keyframes vcrise{0%{transform:translateY(0) scale(.7);opacity:0}14%{opacity:.9}90%{opacity:.8}100%{transform:translateY(-104vh) scale(1.15);opacity:0}}
+  .vc-spark{position:fixed;color:#f2d06b;font-size:14px;opacity:0;filter:drop-shadow(0 0 8px rgba(242,208,107,.7));animation:vctw 3s ease-in-out infinite;}
+  @keyframes vctw{0%,100%{opacity:0;transform:scale(.6)}50%{opacity:.9;transform:scale(1.1)}}
+
+  /* ===== premium hero ===== */
+  .vc-banner{position:relative;z-index:5;width:100%;max-width:540px;margin:4px auto 18px;}
+  .vc-hero{position:relative;border-radius:22px;overflow:hidden;min-height:260px;aspect-ratio:16/10.2;
+    border:1px solid rgba(242,208,107,.4);
+    box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 46px rgba(226,160,30,.14),inset 0 1px 0 rgba(255,255,255,.06);}
+  .vc-hero .scene{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .vc-hero .ov{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;padding:16px 14px 10px;text-align:center;}
+  .vc-hero .flagwrap{filter:drop-shadow(0 8px 16px rgba(0,0,0,.5));animation:vcIn .9s ease both;}
+  .vc-hero .d8{font-family:'Playfair Display',serif;font-weight:900;line-height:.86;margin-top:8px;letter-spacing:1px;
+    font-size:clamp(34px,10.5vw,60px);
+    background:linear-gradient(180deg,#fff3cf,#f0c45d 52%,#b9842a);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));animation:vcIn 1s .1s ease both;}
+  .vc-hero .t{font-family:'Playfair Display',serif;font-weight:800;color:#fff;letter-spacing:5px;margin-top:2px;
+    font-size:clamp(14px,4.4vw,22px);text-shadow:0 2px 16px rgba(0,0,0,.7);animation:vcIn 1s .2s ease both;}
+  .vc-hero .yr{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:3px;color:#f3d680;opacity:.9;
+    border:1px solid rgba(242,208,107,.4);border-radius:999px;padding:4px 14px;background:rgba(10,14,28,.4);animation:vcIn 1s .3s ease both;}
+  @keyframes vcIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .vc-khari{position:absolute;bottom:8px;z-index:3;opacity:.9;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));}
+  .vc-khari.l{left:10px;} .vc-khari.r{right:10px;transform:scaleX(-1);}
+  .vc-sub{margin-top:15px;font-size:14px;font-weight:700;color:#f3d680;line-height:1.55;text-align:center;
+    text-shadow:0 1px 8px rgba(0,0,0,.4);}
+  .vc-msg{margin-top:11px;font-size:13px;line-height:1.65;color:#eef3fb;text-align:center;
+    background:linear-gradient(180deg,rgba(16,24,44,.6),rgba(10,16,30,.5));border:1px solid rgba(242,208,107,.3);
+    border-radius:14px;padding:13px 16px;}
+
+  /* root tint */
   .sa-root.vc-on, .pt-root.vc-on, .ab-root.vc-on{ --gold:#e8c35a;
     background:
       radial-gradient(900px 520px at 50% -8%, rgba(226,180,60,.15), transparent 60%),
@@ -3781,41 +3847,105 @@ const VC_CSS = `
       linear-gradient(180deg,#0a1020,#070b16 60%,#05080f) !important; }
   .vc-on .sa-brand{color:#f3d680 !important;text-shadow:0 0 16px rgba(226,160,30,.4);}
   .vc-on .sa-card, .vc-on .pt-card{border-color:rgba(242,208,107,.35) !important;}
-  /* musiqi pleyeri tam gizli — yalnız səs (kabinet/portalda da) */
   .ab-video-widget-hidden{position:fixed !important;left:-9999px !important;top:-9999px !important;width:1px !important;height:1px !important;opacity:0 !important;overflow:hidden !important;pointer-events:none !important;}
 `;
 function VictoryFX() {
-  const bursts = [
-    { left: "18%", top: "13%", color: "#f2d06b", delay: 0 },
-    { left: "72%", top: "10%", color: "#e4002b", delay: 0.9 },
-    { left: "45%", top: "19%", color: "#0092bc", delay: 1.7 },
-    { left: "86%", top: "22%", color: "#00953b", delay: 2.5 },
-    { left: "9%",  top: "28%", color: "#f2d06b", delay: 3.2 },
-  ];
   return (
     <div className="vc-fx" aria-hidden="true">
       <style>{VC_CSS}</style>
-      {bursts.map((b, bi) => (
-        <div className="vc-fw" key={bi} style={{ left: b.left, top: b.top }}>
-          {Array.from({ length: 12 }).map((_, i) => {
-            const a = (i * 30) * Math.PI / 180;
-            return <span key={i} style={{ "--tx": (Math.cos(a) * 72).toFixed(0) + "px", "--ty": (Math.sin(a) * 72).toFixed(0) + "px", background: b.color, animationDelay: b.delay + "s" }} />;
-          })}
-        </div>
+      {Array.from({ length: 20 }).map((_, i) => (
+        <span className="vc-mote" key={i} style={{ left: ((i * 5.1) % 100) + "%", animationDelay: (i * 0.9) + "s", animationDuration: (9 + (i % 6)) + "s" }} />
       ))}
-      {Array.from({ length: 9 }).map((_, i) => (
-        <span className="vc-spark" key={"s" + i} style={{ left: (8 + i * 10) + "%", top: (10 + (i % 3) * 9) + "%", animationDelay: (i * 0.6) + "s" }}>✦</span>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <span className="vc-spark" key={"s" + i} style={{ left: (9 + i * 11) + "%", top: (9 + (i % 3) * 8) + "%", animationDelay: (i * 0.7) + "s" }}>✦</span>
       ))}
     </div>
+  );
+}
+function VcKhari({ cls }) {
+  return (
+    <svg className={"vc-khari " + (cls || "")} width="46" height="58" viewBox="0 0 46 58" aria-hidden="true">
+      <path d="M23 56 C22 44 20 36 26 26" fill="none" stroke="#2f7d3a" strokeWidth="2.4" strokeLinecap="round"/>
+      <path d="M24 40 C16 40 13 46 18 49 C13 48 16 54 23 51" fill="none" stroke="#2f7d3a" strokeWidth="2" strokeLinecap="round"/>
+      <g>
+        <path d="M26 26 C18 20 16 10 24 6 C32 10 31 20 26 26 Z" fill="#e63b4e"/>
+        <path d="M26 25 C34 20 40 22 39 30 C33 33 28 30 26 25 Z" fill="#f2d06b"/>
+        <path d="M26 25 C20 30 13 30 13 23 C19 21 24 22 26 25 Z" fill="#e63b4e"/>
+        <circle cx="25" cy="21" r="3.2" fill="#0d1a2e"/>
+        <path d="M24 8 C25 3 29 2 31 5" fill="none" stroke="#1d2b16" strokeWidth="1.6" strokeLinecap="round"/>
+      </g>
+    </svg>
+  );
+}
+function VictoryHeroScene() {
+  const ax = 400, ay = 352;
+  const rays = Array.from({ length: 11 }).map((_, i) => {
+    const ang = (-72 + i * 14.4) * Math.PI / 180;
+    const dx = Math.sin(ang), dy = -Math.cos(ang);
+    const px = Math.cos(ang) * 5, py = Math.sin(ang) * 5;
+    const tx = (ax + dx * 480).toFixed(0), ty = (ay + dy * 480).toFixed(0);
+    return <polygon key={i} points={`${(ax - px).toFixed(0)},${(ay - py).toFixed(0)} ${(ax + px).toFixed(0)},${(ay + py).toFixed(0)} ${tx},${ty}`} fill="#f4d784" />;
+  });
+  return (
+    <svg className="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="vcsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0a1228" /><stop offset="0.5" stopColor="#121a35" />
+          <stop offset="0.82" stopColor="#2c2442" /><stop offset="1" stopColor="#5a3326" />
+        </linearGradient>
+        <radialGradient id="vcsun" cx="50%" cy="70%" r="55%">
+          <stop offset="0" stopColor="#ffdd94" stopOpacity="0.95" />
+          <stop offset="0.42" stopColor="#eaa74c" stopOpacity="0.42" />
+          <stop offset="1" stopColor="#eaa74c" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="vcfog" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#060a16" stopOpacity="0" /><stop offset="1" stopColor="#040710" stopOpacity="0.92" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#vcsky)" />
+      <circle cx="400" cy="352" r="270" fill="url(#vcsun)">
+        <animate attributeName="opacity" values="0.65;1;0.65" dur="5.5s" repeatCount="indefinite" />
+      </circle>
+      <g opacity="0.2">
+        <g>
+          <animateTransform attributeName="transform" type="rotate" values="-6 400 352;6 400 352;-6 400 352" keyTimes="0;0.5;1" dur="28s" repeatCount="indefinite" />
+          {rays}
+        </g>
+      </g>
+      <path d="M0,356 L130,300 L250,348 L380,288 L500,344 L640,298 L800,352 L800,500 L0,500 Z" fill="#1a2542" opacity="0.65" />
+      <path d="M0,412 L170,342 L320,402 L460,330 L620,406 L800,350 L800,500 L0,500 Z" fill="#101a2f" />
+      {/* Şuşa qalası silueti */}
+      <g fill="#0b1324">
+        <rect x="300" y="316" width="200" height="60" />
+        <rect x="280" y="292" width="44" height="84" />
+        <rect x="476" y="292" width="44" height="84" />
+        {Array.from({ length: 8 }).map((_, i) => <rect key={"c" + i} x={304 + i * 24} y="306" width="13" height="12" />)}
+        {[280, 295, 310].map((x, i) => <rect key={"lt" + i} x={x} y="282" width="10" height="12" />)}
+        {[476, 491, 506].map((x, i) => <rect key={"rt" + i} x={x} y="282" width="10" height="12" />)}
+      </g>
+      <path d="M378,376 L378,338 Q400,314 422,338 L422,376 Z" fill="#05080f" />
+      <rect x="397" y="258" width="3" height="26" fill="#0b1324" />
+      <rect y="330" width="800" height="170" fill="url(#vcfog)" />
+    </svg>
   );
 }
 function VictoryBanner() {
   if (!VICTORY) return null;
   return (
     <div className="vc-banner">
-      <VictoryFlag w={200} />
-      <div className="vc-title">8 Noyabr — Zəfər Günü Mübarək! 🇦🇿</div>
-      <div className="vc-msg">Allahdan şəhidlərə rəhmət, qazilərimizə can sağlığı arzu edirik.</div>
+      <div className="vc-hero">
+        <VictoryHeroScene />
+        <VcKhari cls="l" />
+        <VcKhari cls="r" />
+        <div className="ov">
+          <div className="flagwrap"><VictoryFlag w={132} /></div>
+          <div className="d8">8 NOYABR</div>
+          <div className="t">ZƏFƏR GÜNÜ</div>
+          <div className="yr">2 0 2 0 · QƏLƏBƏ</div>
+        </div>
+      </div>
+      <div className="vc-sub">Qarabağ Azərbaycandır! Bu qələbə qəhrəmanlarımızın qanı, canı və xalqımızın sarsılmaz iradəsi ilə qazanıldı.</div>
+      <div className="vc-msg">8 Noyabr – Zəfər Günümüz mübarək! Vətən uğrunda canından keçən şəhidlərimizi dərin ehtiramla yad edir, qazilərimizə və qəhrəman əsgərlərimizə minnətdarlığımızı bildiririk.</div>
     </div>
   );
 }
@@ -3840,6 +3970,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resolvedSlug, setResolvedSlug] = useState(null); // köçürülübsə cari hesabın slug-u
   const [copied, setCopied] = useState("");
   const [whatsapp, setWhatsapp] = useState("517873090");
   const [codeCopied, setCodeCopied] = useState(-1);
@@ -3979,22 +4110,39 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
       p_phone: ph,
       p_pin: String(pn).trim(),
     });
-    setLoading(false);
-    if (err) return setError("Bağlantı xətası. Bir az sonra yenidən yoxlayın.");
+    if (err) { setLoading(false); return setError("Bağlantı xətası. Bir az sonra yenidən yoxlayın."); }
     const st = data?.status;
     if (st === "ok" || st === "expired") {
+      setLoading(false);
       localStorage.setItem(storageKey, JSON.stringify({ phone: ph, pin: String(pn).trim() }));
       setResult(data);
+      return;
+    }
+    // Bu maildə tapılmadı — bəlkə başqa hesaba köçürülüb? Nömrə+PIN ilə cari hesabı tap (köhnə link də işləsin).
+    if (st === "wrong") {
+      try {
+        const { data: pl } = await supabase.rpc("portal_lookup", { p_phone: ph, p_pin: String(pn).trim() });
+        if (pl?.status === "ready" && pl.slug && pl.slug !== slug) {
+          const { data: d2, error: e2 } = await supabase.rpc("get_shared_account", { p_slug: pl.slug, p_phone: ph, p_pin: String(pn).trim() });
+          if (!e2 && (d2?.status === "ok" || d2?.status === "expired")) {
+            setResolvedSlug(pl.slug);
+            setLoading(false);
+            localStorage.setItem(storageKey, JSON.stringify({ phone: ph, pin: String(pn).trim() }));
+            setResult(d2);
+            return;
+          }
+        }
+      } catch {}
+    }
+    setLoading(false);
+    setResult(null);
+    if (st === "wrong") {
+      localStorage.removeItem(storageKey);
+      setError("Nömrə və ya PIN səhvdir. Linki sizə göndərdiyimiz mesajdakı PIN-i yazın.");
+    } else if (st === "blocked") {
+      setError("Çox səhv cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın.");
     } else {
-      setResult(null);
-      if (st === "wrong") {
-        localStorage.removeItem(storageKey);
-        setError("Nömrə və ya PIN səhvdir. Linki sizə göndərdiyimiz mesajdakı PIN-i yazın.");
-      } else if (st === "blocked") {
-        setError("Çox səhv cəhd edildi. 15 dəqiqə sonra yenidən yoxlayın.");
-      } else {
-        setError("Bu link aktiv deyil. Yeni link üçün bizə yazın.");
-      }
+      setError("Bu link aktiv deyil. Yeni link üçün bizə yazın.");
     }
   }
 
@@ -4075,7 +4223,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     // Sorğunu yarat (admin görsün)
     try {
       await supabase.rpc("create_renewal_request", {
-        p_slug: slug, p_phone: phone, p_months: renewPlan.months,
+        p_slug: resolvedSlug || slug, p_phone: phone, p_months: renewPlan.months,
         p_amount: Number(renewPlan.amount), p_gifts: gifts, p_receipt_url: receiptUrl,
       });
     } catch {}
@@ -4092,7 +4240,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     <div className={"sa-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "")}>
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
-      {VICTORY && <VideoWidget videoIds={SITE_PLAYLIST} />}
+      {VICTORY && <VictoryMusic />}
       <style>{`
         .sa-root{min-height:100vh;background:#150708;color:#F5EBEA;font-family:Inter,system-ui,sans-serif;
           display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px;}
@@ -5221,10 +5369,18 @@ function NetflixListPage() {
     if (!toInsert.length && !toUpdate.length) return setBulkReport("Dəyişiklik yoxdur. (Dəyişməyən: " + unchanged + ", faylda təkrar: " + dupFile + ")");
     setBulkBusy(true);
     let ok = 0, err = 0, upd = 0;
-    // yeni sətirlər
+    const failed = []; // problemli sətirlər (nömrə + səbəb)
+    // yeni sətirlər — partiya uğursuz olsa, bir-bir yazıb yaxşıları saxla
     for (let i = 0; i < toInsert.length; i += 500) {
-      const { error } = await supabase.from("netflix_list").insert(toInsert.slice(i, i + 500));
-      if (error) err++; else ok += toInsert.slice(i, i + 500).length;
+      const chunk = toInsert.slice(i, i + 500);
+      const { error } = await supabase.from("netflix_list").insert(chunk);
+      if (!error) { ok += chunk.length; continue; }
+      // Partiyada kimsə xəta verdi → həmin partiyanı bir-bir yaz
+      for (const row of chunk) {
+        const { error: e2 } = await supabase.from("netflix_list").insert(row);
+        if (e2) { err++; failed.push("+" + row.phone + " (" + (e2.message || "xəta").slice(0, 60) + ")"); }
+        else ok++;
+      }
     }
     // mövcudların yenilənməsi (20-lik paralel partiyalarla)
     for (let i = 0; i < toUpdate.length; i += 20) {
@@ -5239,7 +5395,8 @@ function NetflixListPage() {
     setBulkReport("Əlavə olundu: " + ok + " yeni." + (upd ? " Yeniləndi: " + upd + "." : "") +
       (unchanged ? " Dəyişməyən: " + unchanged + "." : "") +
       (dupFile ? " Faylda təkrar: " + dupFile + "." : "") +
-      (err ? " Xəta: " + err + "." : ""));
+      (err ? " Xəta: " + err + "." : "") +
+      (failed.length ? "\nYazılmayan nömrələr:\n" + failed.join("\n") : ""));
     setBulkText("");
   }
 
@@ -5801,6 +5958,8 @@ function SharedAccountsAdmin() {
   const [tab, setTab] = useState("accounts");
   const [accounts, setAccounts] = useState([]);
   const [members, setMembers] = useState([]);
+  const [movingId, setMovingId] = useState(null);   // hansı üzv "hesabı dəyiş" rejimindədir
+  const [moveTarget, setMoveTarget] = useState(""); // seçilən hədəf hesab id
   const [logs, setLogs] = useState([]);
   const [codes, setCodes] = useState([]);
   const [contracts, setContracts] = useState([]);
@@ -6245,6 +6404,18 @@ function SharedAccountsAdmin() {
     if (okText) flashMsg(okText);
   }
 
+  // Nömrəni başqa hesaba (mailə) KÖÇÜR — PIN, link və #hesabgiris girişi dəyişmir
+  async function moveMember(m, newAccId) {
+    if (!newAccId || String(newAccId) === String(m.account_id)) { setMovingId(null); setMoveTarget(""); return; }
+    const clash = members.find((x) => String(x.account_id) === String(newAccId) && x.phone === m.phone && x.id !== m.id);
+    if (clash) return flashMsg("Bu nömrə hədəf hesabda artıq var — əvvəlcə oradan silin.");
+    const { data, error } = await supabase.from("account_members").update({ account_id: newAccId }).eq("id", m.id).select().single();
+    if (error) return flashMsg("Xəta: " + error.message);
+    setMembers((l) => l.map((x) => (x.id === m.id ? data : x)));
+    setMovingId(null); setMoveTarget("");
+    flashMsg("Hesab dəyişdi ✓ Nömrə, PIN və #hesabgiris girişi eyni qaldı");
+  }
+
   async function deleteMember(m) {
     if (!window.confirm(`+${m.phone} bu hesabdan silinsin?`)) return;
     const { error } = await supabase.from("account_members").delete().eq("id", m.id);
@@ -6255,9 +6426,10 @@ function SharedAccountsAdmin() {
   function inviteText(m, acc) {
     return (
       `Salam${m.name ? " " + m.name : ""}! ${acc.service || "Hesab"} məlumatlarınız bu linkdədir:\n` +
-      `${skyAccountLink(acc.slug)}\n\n` +
+      `${SKY_SITE_URL}/#hesabgiris\n\n` +
+      `Linkə girin, aşağıdakı nömrə və PIN ilə daxil olun:\n` +
       `Nömrə: +${m.phone}\nPIN: ${m.pin}\n\n` +
-      `Əgər Netflix şifrəsi dəyişərsə artıq bizə yazmadan burdakı linkdən yeni şifrənizi əldə edə bilərsiniz. Avtomatik şəkildə burada qeyd olunacaq.\n\n` +
+      `Əgər şifrə dəyişərsə artıq bizə yazmadan burdakı linkdən yeni şifrənizi əldə edə bilərsiniz. Avtomatik şəkildə burada qeyd olunacaq.\n\n` +
       `Abunəlik bitmə tarixi: ${skyFmtDate(m.expires_at, false)}`
     );
   }
@@ -6451,10 +6623,36 @@ function SharedAccountsAdmin() {
           >
             <KeyRound size={12} /> Otaq
           </button>
+          <button style={S.mini} onClick={() => { setMovingId(movingId === m.id ? null : m.id); setMoveTarget(""); }}>
+            <RotateCw size={12} /> Hesabı dəyiş
+          </button>
           <button style={{ ...S.mini, color: "var(--gold)" }} onClick={() => deleteMember(m)}>
             <Trash2 size={12} /> Sil
           </button>
         </div>
+        {movingId === m.id && (
+          <div style={{ marginTop: 8, padding: 10, border: "1px solid var(--line)", borderRadius: 8, background: "var(--bg)" }}>
+            <div style={{ ...S.small, marginBottom: 6 }}>
+              Bu nömrəni hansı hesaba (mailə) köçürüm? <b>PIN, link və #hesabgiris girişi dəyişməyəcək.</b>
+            </div>
+            <select style={{ ...S.input, marginBottom: 8 }} value={moveTarget} onChange={(e) => setMoveTarget(e.target.value)}>
+              <option value="">— Hesab (mail) seçin —</option>
+              {accounts
+                .filter((a) => String(a.id) !== String(m.account_id))
+                .map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {(a.service ? a.service + " — " : "") + a.login_email + " (" + (membersByAcc[a.id] || []).length + " nəfər)"}
+                  </option>
+                ))}
+            </select>
+            <div style={S.row}>
+              <button style={{ ...S.mini, background: "var(--gold)", color: "#fff", borderColor: "var(--gold)" }} disabled={!moveTarget} onClick={() => moveMember(m, moveTarget)}>
+                <CheckCircle2 size={12} /> Təsdiq et
+              </button>
+              <button style={S.mini} onClick={() => { setMovingId(null); setMoveTarget(""); }}>Ləğv</button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -8548,7 +8746,7 @@ function MainApp() {
       {VICTORY && <VictoryFX />}
       <HwBanner />
       <VictoryBanner />
-      <VideoWidget videoIds={SITE_PLAYLIST} />
+      {VICTORY ? <VictoryMusic /> : <VideoWidget videoIds={SITE_PLAYLIST} />}
       <LiveChatButton settings={settings} />
       <FakePurchaseWidget products={products} />
       <OnlineCounter count={onlineCount} />
@@ -10471,7 +10669,7 @@ function PortalPage() {
       <style>{PORTAL_CSS}</style>
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
-      {VICTORY && <VideoWidget videoIds={SITE_PLAYLIST} />}
+      {VICTORY && <VictoryMusic />}
       <div className="pt-top">
         <div className="pt-brand"><span className="ic">▶</span> SkyFlix Azerbaycan</div>
         <div className="pt-secure">🔒 Təhlükəsiz</div>
