@@ -5960,6 +5960,8 @@ function SharedAccountsAdmin() {
   const [members, setMembers] = useState([]);
   const [movingId, setMovingId] = useState(null);   // hansı üzv "hesabı dəyiş" rejimindədir
   const [moveTarget, setMoveTarget] = useState(""); // seçilən hədəf hesab id
+  const [moveRoom, setMoveRoom] = useState("");     // köçürəndə yeni otaq adı
+  const [moveRoomPass, setMoveRoomPass] = useState(""); // köçürəndə yeni otaq şifrəsi
   const [logs, setLogs] = useState([]);
   const [codes, setCodes] = useState([]);
   const [contracts, setContracts] = useState([]);
@@ -6409,10 +6411,10 @@ function SharedAccountsAdmin() {
     if (!newAccId || String(newAccId) === String(m.account_id)) { setMovingId(null); setMoveTarget(""); return; }
     const clash = members.find((x) => String(x.account_id) === String(newAccId) && x.phone === m.phone && x.id !== m.id);
     if (clash) return flashMsg("Bu nömrə hədəf hesabda artıq var — əvvəlcə oradan silin.");
-    const { data, error } = await supabase.from("account_members").update({ account_id: newAccId }).eq("id", m.id).select().single();
+    const { data, error } = await supabase.from("account_members").update({ account_id: newAccId, room_name: moveRoom.trim(), room_password: moveRoomPass.trim() }).eq("id", m.id).select().single();
     if (error) return flashMsg("Xəta: " + error.message);
     setMembers((l) => l.map((x) => (x.id === m.id ? data : x)));
-    setMovingId(null); setMoveTarget("");
+    setMovingId(null); setMoveTarget(""); setMoveRoom(""); setMoveRoomPass("");
     flashMsg("Hesab dəyişdi ✓ Nömrə, PIN və #hesabgiris girişi eyni qaldı");
   }
 
@@ -6623,7 +6625,7 @@ function SharedAccountsAdmin() {
           >
             <KeyRound size={12} /> Otaq
           </button>
-          <button style={S.mini} onClick={() => { setMovingId(movingId === m.id ? null : m.id); setMoveTarget(""); }}>
+          <button style={S.mini} onClick={() => { const open = movingId === m.id; setMovingId(open ? null : m.id); setMoveTarget(""); setMoveRoom(open ? "" : (m.room_name || "")); setMoveRoomPass(open ? "" : (m.room_password || "")); }}>
             <RotateCw size={12} /> Hesabı dəyiş
           </button>
           <button style={{ ...S.mini, color: "var(--gold)" }} onClick={() => deleteMember(m)}>
@@ -6645,6 +6647,10 @@ function SharedAccountsAdmin() {
                   </option>
                 ))}
             </select>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <input style={{ ...S.input, flex: 1 }} placeholder="Yeni otaq / profil adı" value={moveRoom} onChange={(e) => setMoveRoom(e.target.value)} />
+              <input style={{ ...S.input, maxWidth: 130 }} placeholder="Otaq şifrəsi" value={moveRoomPass} onChange={(e) => setMoveRoomPass(e.target.value)} />
+            </div>
             <div style={S.row}>
               <button style={{ ...S.mini, background: "var(--gold)", color: "#fff", borderColor: "var(--gold)" }} disabled={!moveTarget} onClick={() => moveMember(m, moveTarget)}>
                 <CheckCircle2 size={12} /> Təsdiq et
