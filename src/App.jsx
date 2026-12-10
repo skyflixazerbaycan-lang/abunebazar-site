@@ -3436,19 +3436,20 @@ function skyDaysLeft(v) {
 }
 
 function skyAddMonths(base, months) {
-  const start = Math.max(Date.now(), base ? new Date(base).getTime() : 0);
+  // Vaxtın (expiry) ÖZÜNDƏN hesabla, bu gündən yox — gün dəyişməsin (09 → 09)
+  const start = base ? new Date(base).getTime() : Date.now();
   const d = new Date(start);
   d.setMonth(d.getMonth() + months);
   return d.toISOString();
 }
 
 function skyAddDays(base, days) {
-  const start = Math.max(Date.now(), base ? new Date(base).getTime() : 0);
+  const start = base ? new Date(base).getTime() : Date.now();
   return new Date(start + days * 86400000).toISOString();
 }
 
 function skyAddDuration(base, months, days) {
-  const start = Math.max(Date.now(), base ? new Date(base).getTime() : 0);
+  const start = base ? new Date(base).getTime() : Date.now();
   const d = new Date(start);
   if (months) d.setMonth(d.getMonth() + months);
   if (days) d.setDate(d.getDate() + days);
@@ -5116,10 +5117,15 @@ function NetflixListPage() {
     return p(x.getDate()) + "." + p(x.getMonth() + 1) + "." + x.getFullYear();
   }
   function addMonthsToDate(baseISO, months) {
-    const base = baseISO ? new Date(baseISO + "T00:00:00") : new Date();
-    const start = base.getTime() > Date.now() ? base : new Date();
-    const d = new Date(start); d.setMonth(d.getMonth() + months);
-    return d.toISOString().slice(0, 10);
+    // Vaxtın ÖZÜNDƏN, komponentlərlə hesabla (saat qurşağı günü sürüşdürməsin): 09 → 09
+    const s = baseISO ? baseISO.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    let [y, m, d] = s.split("-").map(Number);
+    m += months;
+    y += Math.floor((m - 1) / 12);
+    m = ((m - 1) % 12) + 1;
+    const last = new Date(y, m, 0).getDate(); // ay sonunu keçərsə, son günə sal
+    if (d > last) d = last;
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
   }
 
   // Tarix sorğusunu oxu: "11 oktyabr" / "oktyabr" / "11.10" / "11.10.2026" / "2026-10-11"
