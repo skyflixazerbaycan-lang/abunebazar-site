@@ -3951,6 +3951,80 @@ function VictoryBanner() {
   );
 }
 
+function AdOverlay({ whatsapp, onClose }) {
+  const [sec, setSec] = useState(12);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const t = setInterval(() => setSec((x) => (x > 0 ? x - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const buy = () => {
+    const full = "994557857203";
+    const msg = encodeURIComponent("Salam! Eşref Tek (Amazon Prime Video) almaq istəyirəm — 3.99 AZN");
+    try { window.open("https://wa.me/" + full + "?text=" + msg, "_blank"); } catch (e) {}
+    onClose();
+  };
+  return (
+    <div className="adx-ov" role="dialog" aria-label="Reklam">
+      <style>{`
+        .adx-ov{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;
+          background:radial-gradient(1200px 800px at 50% 28%, rgba(22,9,11,.9), rgba(0,0,0,.98));
+          -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:adxfade .45s ease;padding:16px;}
+        @keyframes adxfade{from{opacity:0}to{opacity:1}}
+        .adx-vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 40%,transparent 52%,rgba(0,0,0,.88));}
+        .adx-stage{position:relative;z-index:2;width:min(920px,95vw);display:flex;flex-direction:column;align-items:center;gap:16px;}
+        .adx-head{text-align:center;}
+        .adx-badge{display:inline-block;font-size:11px;letter-spacing:3px;color:#e8c35a;border:1px solid rgba(232,195,90,.5);
+          border-radius:999px;padding:5px 14px;margin-bottom:10px;text-transform:uppercase;}
+        .adx-title{font-size:clamp(26px,6vw,46px);font-weight:900;color:#fff;letter-spacing:.5px;margin:0;text-shadow:0 2px 30px rgba(0,170,255,.25);}
+        .adx-sub{font-size:clamp(13px,3.6vw,18px);color:#cfd8e6;margin-top:6px;}
+        .adx-price{margin-top:10px;font-size:clamp(22px,5vw,34px);font-weight:900;color:#fff;}
+        .adx-price span{font-size:.5em;color:#e8c35a;font-weight:700;margin-left:4px;}
+        .adx-vwrap{position:relative;width:100%;border-radius:18px;overflow:hidden;background:#000;
+          box-shadow:0 30px 80px rgba(0,0,0,.72),0 0 0 1px rgba(255,255,255,.06);}
+        .adx-video{display:block;width:100%;max-height:56vh;object-fit:contain;background:#000;}
+        .adx-skip{position:absolute;top:12px;right:12px;min-width:96px;padding:10px 15px;border-radius:999px;
+          border:1px solid rgba(255,255,255,.28);background:rgba(10,10,14,.7);color:#e6ecf5;font-size:14px;font-weight:700;
+          -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:default;transition:all .15s;}
+        .adx-skip.on{cursor:pointer;background:rgba(255,255,255,.96);color:#111;border-color:#fff;}
+        .adx-actions{display:flex;gap:12px;width:100%;max-width:560px;}
+        .adx-buy{flex:2;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;color:#120d02;
+          background:linear-gradient(135deg,#f6db80,#e7b23a);box-shadow:0 12px 34px rgba(231,178,58,.42);transition:transform .1s;}
+        .adx-buy:active{transform:scale(.98);}
+        .adx-no{flex:1;padding:15px;border:1px solid rgba(255,255,255,.22);border-radius:14px;font-size:15px;font-weight:600;
+          cursor:pointer;color:#cfd8e6;background:rgba(255,255,255,.05);}
+        .adx-load{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:#05060a;}
+        .adx-spin{width:46px;height:46px;border-radius:50%;border:3px solid rgba(255,255,255,.14);border-top-color:#e8c35a;animation:adxspin 1s linear infinite;}
+        @keyframes adxspin{to{transform:rotate(360deg)}}
+        .adx-loadtxt{color:#9aa6b8;font-size:12px;letter-spacing:2px;}
+        @media(max-width:600px){ .adx-video{max-height:44vh;} .adx-actions{flex-direction:column;max-width:100%;} }
+      `}</style>
+      {!loaded && (<div className="adx-load"><div className="adx-spin" /><div className="adx-loadtxt">YÜKLƏNİR…</div></div>)}
+      <div className="adx-vign" />
+      <div className="adx-stage">
+        <div className="adx-head">
+          <div className="adx-badge">Premium Təklif</div>
+          <h2 className="adx-title">Eşref Tek</h2>
+          <div className="adx-sub">Amazon Prime Video-da izləmək mümkündür</div>
+          <div className="adx-price">3.99 <span>AZN</span></div>
+        </div>
+        <div className="adx-vwrap">
+          <video className="adx-video" src="/esref-reklam.mp4" autoPlay muted playsInline loop
+            onLoadedData={() => setLoaded(true)} onCanPlay={() => setLoaded(true)} />
+          <button className={"adx-skip" + (sec === 0 ? " on" : "")} disabled={sec > 0}
+            onClick={() => { if (sec === 0) onClose(); }}>
+            {sec > 0 ? ("Keç  " + sec) : "Reklamı keç ✕"}
+          </button>
+        </div>
+        <div className="adx-actions">
+          <button className="adx-buy" onClick={buy}>Almaq istəyirəm</button>
+          <button className="adx-no" onClick={onClose}>İstəmirəm</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   useGoogleFonts();
   const storageKey = "skyacc:" + slug;
@@ -3972,6 +4046,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resolvedSlug, setResolvedSlug] = useState(null); // köçürülübsə cari hesabın slug-u
+  const [adClosed, setAdClosed] = useState(false); // reklam bu giriş üçün bağlandı
   const [copied, setCopied] = useState("");
   const [whatsapp, setWhatsapp] = useState("517873090");
   const [codeCopied, setCodeCopied] = useState(-1);
@@ -4239,6 +4314,9 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
 
   return (
     <div className={"sa-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "")}>
+      {(result?.status === "ok" || result?.status === "expired") && !adClosed && (
+        <AdOverlay whatsapp={whatsapp} onClose={() => setAdClosed(true)} />
+      )}
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
       {VICTORY && <VictoryMusic />}
