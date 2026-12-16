@@ -3954,6 +3954,18 @@ function VictoryBanner() {
 function AdOverlay({ whatsapp, onClose }) {
   const [sec, setSec] = useState(12);
   const [loaded, setLoaded] = useState(false);
+  const [muted, setMuted] = useState(true);
+  const videoRef = useRef(null);
+  const unmute = () => {
+    const v = videoRef.current; if (!v) return;
+    v.muted = false; v.volume = 1; setMuted(false);
+    try { v.play(); } catch (e) {}
+  };
+  const toggleSound = () => {
+    const v = videoRef.current; if (!v) return;
+    v.muted = !v.muted; setMuted(v.muted);
+    if (!v.muted) { v.volume = 1; try { v.play(); } catch (e) {} }
+  };
   useEffect(() => {
     const t = setInterval(() => setSec((x) => (x > 0 ? x - 1 : 0)), 1000);
     return () => clearInterval(t);
@@ -3987,6 +3999,14 @@ function AdOverlay({ whatsapp, onClose }) {
           border:1px solid rgba(255,255,255,.28);background:rgba(10,10,14,.7);color:#e6ecf5;font-size:14px;font-weight:700;
           -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:default;transition:all .15s;}
         .adx-skip.on{cursor:pointer;background:rgba(255,255,255,.96);color:#111;border-color:#fff;}
+        .adx-sound{position:absolute;top:12px;left:12px;padding:9px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);
+          background:rgba(10,10,14,.7);color:#e6ecf5;font-size:13px;font-weight:700;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;}
+        .adx-unmute{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;
+          padding:13px 22px;border-radius:999px;border:0;cursor:pointer;color:#120d02;font-size:16px;font-weight:900;
+          background:linear-gradient(135deg,#f6db80,#e7b23a);box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(231,178,58,.18);
+          animation:adxpulse 1.6s ease-in-out infinite;}
+        .adx-unmute-ic{font-size:18px;}
+        @keyframes adxpulse{0%,100%{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 6px rgba(231,178,58,.18);}50%{box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 0 12px rgba(231,178,58,.05);}}
         .adx-actions{display:flex;gap:12px;width:100%;max-width:560px;}
         .adx-buy{flex:2;padding:15px;border:0;border-radius:14px;font-size:17px;font-weight:900;cursor:pointer;color:#120d02;
           background:linear-gradient(135deg,#f6db80,#e7b23a);box-shadow:0 12px 34px rgba(231,178,58,.42);transition:transform .1s;}
@@ -4009,12 +4029,20 @@ function AdOverlay({ whatsapp, onClose }) {
           <div className="adx-price">3.99 <span>AZN</span></div>
         </div>
         <div className="adx-vwrap">
-          <video className="adx-video" src="/esref-reklam.mp4" autoPlay muted playsInline loop
+          <video ref={videoRef} className="adx-video" src="/esref-reklam.mp4" autoPlay muted playsInline loop
             onLoadedData={() => setLoaded(true)} onCanPlay={() => setLoaded(true)} />
           <button className={"adx-skip" + (sec === 0 ? " on" : "")} disabled={sec > 0}
             onClick={() => { if (sec === 0) onClose(); }}>
             {sec > 0 ? ("Keç  " + sec) : "Reklamı keç ✕"}
           </button>
+          <button className="adx-sound" onClick={toggleSound} aria-label="Səs">
+            {muted ? "🔇 Səsi aç" : "🔊 Səs açıq"}
+          </button>
+          {muted && (
+            <button className="adx-unmute" onClick={unmute}>
+              <span className="adx-unmute-ic">🔊</span> Səsi aç
+            </button>
+          )}
         </div>
         <div className="adx-actions">
           <button className="adx-buy" onClick={buy}>Almaq istəyirəm</button>
