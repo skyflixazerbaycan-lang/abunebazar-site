@@ -3951,11 +3951,454 @@ function VictoryBanner() {
   );
 }
 
+/* ===================== YENİ İL 2027 (15 Yanvar 2027-yə qədər aktiv) ===================== */
+const NEWYEAR = (() => { try { return Date.now() < new Date("2027-01-15T00:00:00+04:00").getTime(); } catch { return false; } })();
+const NY_TARGET = new Date("2027-01-01T00:00:00+04:00").getTime();
+const NY_SONG_URL = "/yeni-il.mp3";
+let nyAudio = null;
+let nyUserPaused = false;
+let nyHold = false;
+let nyResume = false;
+const nySubs = new Set();
+function nyEmit() { nySubs.forEach((f) => { try { f(); } catch (e) {} }); }
+function nyGetAudio() {
+  if (!nyAudio) {
+    try {
+      nyAudio = new Audio(NY_SONG_URL);
+      nyAudio.loop = true; nyAudio.volume = 0.5; nyAudio.preload = "auto";
+      nyAudio.addEventListener("play", nyEmit); nyAudio.addEventListener("pause", nyEmit);
+    } catch (e) { nyAudio = null; }
+  }
+  return nyAudio;
+}
+function nyTryPlay() {
+  if (!NEWYEAR || nyUserPaused || nyHold) return;
+  const a = nyGetAudio();
+  if (a && a.paused) { try { const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+}
+// Reklam açıq olanda musiqini saxla, bağlananda davam et
+function nySetHold(on) {
+  nyHold = !!on;
+  if (on) { if (nyAudio && !nyAudio.paused) nyAudio.pause(); }
+  else nyTryPlay();
+}
+function nyToggle() {
+  const a = nyGetAudio(); if (!a) return;
+  if (a.paused) { nyUserPaused = false; nyHold = false; try { a.play().catch(() => {}); } catch (e) {} }
+  else { nyUserPaused = true; a.pause(); }
+}
+
+const NY_CSS = `
+.ny-fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:45;}
+.ny-on .ab-brand-mark{position:relative;}
+.ny-hat{position:absolute;top:-15px;left:9px;width:26px;height:22px;transform:rotate(18deg);pointer-events:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}
+.ny-garland{position:absolute;left:0;right:0;top:100%;height:30px;overflow:hidden;pointer-events:none;display:flex;z-index:41;}
+.ny-garland.fixed{position:fixed;top:0;z-index:60;}
+.ny-gcell{position:relative;flex:0 0 64px;height:30px;}
+.ny-gcell svg{position:absolute;left:0;top:0;width:64px;height:18px;overflow:visible;}
+.ny-bulb{position:absolute;left:28px;top:11px;width:9px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
+  background:var(--c);box-shadow:0 0 6px 1px var(--c),0 0 14px 3px var(--c);animation:nyblink 2.4s ease-in-out infinite;animation-delay:var(--d);}
+.ny-bulb::before{content:"";position:absolute;left:2px;top:-3px;width:5px;height:4px;border-radius:1px;background:#2b3b2f;}
+.ny-bulb::after{content:"";position:absolute;left:2px;top:2px;width:2px;height:4px;border-radius:2px;background:rgba(255,255,255,.75);}
+@keyframes nyblink{0%,100%{opacity:1;filter:brightness(1.15);}45%{opacity:.35;filter:brightness(.6);box-shadow:0 0 2px 0 var(--c);}60%{opacity:1;filter:brightness(1.3);}}
+
+.ny-music{position:fixed;bottom:158px;right:22px;z-index:57;width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,214,110,.55);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;padding:0;
+  background:radial-gradient(circle at 30% 25%,#e2304a,#8e0b1f 70%);color:#fff;box-shadow:0 10px 26px rgba(142,11,31,.45),0 0 0 4px rgba(255,214,110,.12);
+  -webkit-tap-highlight-color:transparent;transition:transform .2s;}
+.ny-music:active{transform:scale(.92);}
+.ny-music .nm-ic{font-size:21px;line-height:1;}
+.ny-music .nm-eq{display:flex;align-items:flex-end;gap:2px;height:18px;}
+.ny-music .nm-eq i{display:block;width:3px;border-radius:2px;background:#ffd66e;animation:nyeq .9s ease-in-out infinite;}
+.ny-music .nm-eq i:nth-child(2){animation-delay:.2s}.ny-music .nm-eq i:nth-child(3){animation-delay:.45s}.ny-music .nm-eq i:nth-child(4){animation-delay:.1s}
+@keyframes nyeq{0%,100%{height:4px}50%{height:18px}}
+.ny-music .nm-tip{position:absolute;right:62px;white-space:nowrap;background:rgba(10,12,30,.92);color:#ffe9b0;border:1px solid rgba(255,214,110,.4);
+  font-size:12px;font-weight:700;padding:7px 11px;border-radius:10px;animation:nytip 4s ease forwards;pointer-events:none;}
+@keyframes nytip{0%{opacity:0;transform:translateX(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
+
+.ny-menu-strip{margin:6px 0 10px;padding:12px 14px;border-radius:14px;text-align:center;font-weight:800;font-size:15px;color:#fff;
+  background:linear-gradient(120deg,#8e0b1f,#c8102e 40%,#0f5132);border:1px solid rgba(255,214,110,.5);box-shadow:0 8px 22px rgba(200,16,46,.25);}
+.ny-menu-strip b{color:#ffd66e;letter-spacing:1px;}
+
+.ny-card{position:relative;isolation:isolate;overflow:hidden;margin:18px auto 22px;width:min(1120px,calc(100% - 24px));border-radius:26px;
+  background:linear-gradient(135deg,#070b22 0%,#150a2c 45%,#3a0a17 100%);border:1px solid rgba(255,214,110,.38);
+  box-shadow:0 30px 70px -20px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.04) inset,0 0 60px -10px rgba(255,190,80,.25);
+  color:#f4f1ea;font-family:inherit;animation:nyrise .9s cubic-bezier(.2,.8,.2,1);}
+@keyframes nyrise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.ny-aur{position:absolute;inset:-30%;z-index:-2;filter:blur(40px);opacity:.75;
+  background:radial-gradient(30% 35% at 20% 30%,rgba(40,220,170,.35),transparent 70%),radial-gradient(28% 30% at 75% 20%,rgba(150,90,255,.35),transparent 70%),radial-gradient(35% 40% at 70% 85%,rgba(255,60,90,.3),transparent 70%);
+  animation:nyaur 14s ease-in-out infinite alternate;}
+@keyframes nyaur{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(4%,-3%) rotate(8deg)}100%{transform:translate(-4%,3%) rotate(-6deg)}}
+.ny-stars{position:absolute;inset:0;z-index:-1;opacity:.9;
+  background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 28% 68%,#fff,transparent),radial-gradient(1.5px 1.5px at 44% 14%,#ffe7a8,transparent),radial-gradient(1px 1px at 63% 52%,#fff,transparent),radial-gradient(1.5px 1.5px at 81% 30%,#fff,transparent),radial-gradient(1px 1px at 91% 76%,#ffe7a8,transparent),radial-gradient(1px 1px at 6% 84%,#fff,transparent),radial-gradient(1.5px 1.5px at 52% 88%,#fff,transparent);
+  animation:nytw 3.5s ease-in-out infinite alternate;}
+@keyframes nytw{from{opacity:.45}to{opacity:1}}
+.ny-snowcap{position:absolute;left:0;right:0;top:-2px;height:22px;z-index:2;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));}
+.ny-x{position:absolute;top:14px;right:14px;z-index:5;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);
+  background:rgba(0,0,0,.35);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.ny-baub{position:absolute;top:0;z-index:3;transform-origin:50% 0;animation:nyswing 3.6s ease-in-out infinite;pointer-events:none;}
+.ny-baub.l{left:5%;}.ny-baub.r{right:8%;animation-delay:-1.8s;animation-duration:4.2s;}
+@keyframes nyswing{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
+.ny-in{position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);gap:20px;align-items:center;padding:46px 40px 32px;}
+.ny-yr{position:relative;display:flex;align-items:center;justify-content:center;perspective:900px;min-height:170px;}
+.ny-y3d{position:relative;display:inline-block;font-weight:900;font-size:clamp(70px,11vw,150px);line-height:1;letter-spacing:-2px;
+  transform-style:preserve-3d;animation:nyfloat 7s ease-in-out infinite;}
+.ny-y3d .f{position:relative;z-index:1;display:block;filter:drop-shadow(0 0 16px rgba(255,205,100,.35));
+  background:linear-gradient(100deg,#b8862b 0%,#ffe08a 22%,#fff6d6 34%,#f4c24f 48%,#a8741c 62%,#ffd86b 80%,#c48f2c 100%);background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:nyshine 4.5s linear infinite;}
+.ny-y3d::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:0;color:#6e4208;-webkit-text-fill-color:#6e4208;
+  text-shadow:1px 1px 0 #8a5610,2px 2px 0 #7c4b0b,3px 3px 0 #6f4209,4px 4px 0 #623a07,5px 5px 0 #553205,6px 6px 0 #482a04,7px 7px 0 #3c2303,8px 8px 0 #301c02,10px 12px 18px rgba(0,0,0,.6),0 0 40px rgba(255,200,90,.35);}
+@keyframes nyshine{from{background-position:120% 0}to{background-position:-100% 0}}
+@keyframes nyfloat{0%,100%{transform:rotateX(14deg) rotateY(-18deg) translateY(0)}50%{transform:rotateX(6deg) rotateY(16deg) translateY(-8px)}}
+.ny-spark{position:absolute;color:#ffe9a8;font-size:16px;text-shadow:0 0 10px #ffd66e;animation:nysp 2.6s ease-in-out infinite;}
+@keyframes nysp{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(45deg)}}
+.ny-kick{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#ffd66e;font-weight:700;margin-bottom:8px;}
+.ny-tt{margin:0 0 10px;font-size:clamp(28px,4.2vw,46px);font-weight:900;line-height:1.08;color:#fff;
+  text-shadow:0 2px 0 rgba(0,0,0,.3),0 0 30px rgba(255,120,140,.35);}
+.ny-tt .nw{white-space:nowrap;background:none;-webkit-text-fill-color:initial;color:inherit;}
+.ny-tt .nw span{background:linear-gradient(90deg,#ff5a7a,#ffd66e,#5cf2c0);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;}
+.ny-msg{margin:0 0 16px;font-size:15.5px;line-height:1.65;color:#e9e4f5;}
+.ny-msg b{color:#ffe08a;}
+.ny-cd{display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap;}
+.ny-cd div{min-width:66px;padding:10px 8px;border-radius:14px;text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,214,110,.28);
+  box-shadow:0 8px 18px rgba(0,0,0,.25) inset;}
+.ny-cd b{display:block;font-size:24px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;}
+.ny-cd small{font-size:11px;color:#c9c2dc;letter-spacing:1px;text-transform:uppercase;}
+.ny-cdlbl{font-size:12px;color:#c9c2dc;margin-bottom:8px;letter-spacing:1px;}
+.ny-done{font-size:20px;font-weight:900;color:#ffe08a;margin:0 0 16px;}
+.ny-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.ny-share{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:14px;border:0;cursor:pointer;text-decoration:none;
+  font-weight:800;font-size:14.5px;color:#1a1204;background:linear-gradient(135deg,#ffe28c,#e8ad35);box-shadow:0 10px 26px rgba(232,173,53,.35);}
+.ny-sign{font-size:13px;color:#c9c2dc;font-style:italic;}
+@media (max-width:760px){
+  .ny-in{grid-template-columns:1fr;padding:40px 18px 22px;gap:6px;text-align:center;}
+  .ny-yr{min-height:120px;}
+  .ny-cd,.ny-act{justify-content:center;}
+  .ny-cd{flex-wrap:nowrap;gap:6px;}
+  .ny-cd div{flex:1 1 0;min-width:0;max-width:74px;padding:8px 4px;}
+  .ny-cd b{font-size:20px;}
+  .ny-cd small{font-size:10px;letter-spacing:.5px;}
+  .ny-msg{font-size:14px;line-height:1.55;}
+  .ny-tt{font-size:clamp(26px,8vw,40px);}
+  .ny-baub.r{right:26%;}
+  .ny-yr{min-height:110px;}
+  .ny-card{border-radius:20px;margin:12px auto 16px;}
+}
+.ny-card.cmp .ny-in{padding:36px 28px 22px;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);}
+.ny-card.cmp .ny-yr{min-height:120px;}
+.ny-card.cmp .ny-y3d{font-size:clamp(56px,8vw,104px);}
+.ny-card.cmp .ny-tt{font-size:clamp(24px,3vw,34px);}
+.ny-card.cmp .ny-msg{font-size:14.5px;margin-bottom:12px;}
+@media (max-width:760px){
+  .ny-card.cmp .ny-in{grid-template-columns:1fr;padding:30px 14px 16px;gap:0;}
+  .ny-card.cmp .ny-yr{min-height:74px;}
+  .ny-card.cmp .ny-y3d{font-size:58px;}
+  .ny-card.cmp .ny-kick,.ny-card.cmp .ny-sign,.ny-card.cmp .ny-cdlbl{display:none;}
+  .ny-card.cmp .ny-tt{font-size:25px;margin:4px 0 6px;}
+  .ny-card.cmp .ny-msg{font-size:13.5px;line-height:1.5;margin-bottom:10px;}
+  .ny-card.cmp .ny-cd{margin-bottom:10px;}
+  .ny-card.cmp .ny-cd div{padding:6px 3px;}
+  .ny-card.cmp .ny-cd b{font-size:17px;}
+  .ny-card.cmp .ny-share{padding:9px 14px;font-size:13.5px;}
+  .ny-card.cmp .ny-baub.r{display:none;}
+}
+@media (prefers-reduced-motion: reduce){
+  .ny-y3d,.ny-aur,.ny-baub,.ny-bulb,.ny-y3d .f{animation:none !important;}
+}
+`;
+
+// 3D dərinlikli qar + qar kristalları + fişənglər (tək canvas, yüngül)
+function NewYearFX({ soft = false }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!NEWYEAR) return;
+    const cv = ref.current; if (!cv) return;
+    const ctx = cv.getContext("2d"); if (!ctx) return;
+    const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    let W = 0, H = 0, raf = 0, last = performance.now(), running = true;
+    const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+    // sprite-lar
+    const dot = document.createElement("canvas"); dot.width = dot.height = 64;
+    { const g = dot.getContext("2d"); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,.85)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }
+    const crys = document.createElement("canvas"); crys.width = crys.height = 64;
+    { const g = crys.getContext("2d"); g.translate(32, 32); g.strokeStyle = "rgba(255,255,255,.95)"; g.lineCap = "round";
+      g.shadowColor = "rgba(190,225,255,.9)"; g.shadowBlur = 6; g.lineWidth = 2.4;
+      for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3);
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -24);
+        g.moveTo(0, -10); g.lineTo(-6, -16); g.moveTo(0, -10); g.lineTo(6, -16);
+        g.moveTo(0, -17); g.lineTo(-4, -21); g.moveTo(0, -17); g.lineTo(4, -21); g.stroke(); g.restore(); }
+      g.beginPath(); g.arc(0, 0, 3, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); }
+    const glowOf = {};
+    const glow = (c) => {
+      if (glowOf[c]) return glowOf[c];
+      const g = document.createElement("canvas"); g.width = g.height = 48; const x = g.getContext("2d");
+      const gr = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+      gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.18, c); gr.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = gr; x.fillRect(0, 0, 48, 48); glowOf[c] = g; return g;
+    };
+    let flakes = [], parts = [], rockets = [], nextFw = performance.now() + 1500;
+    let px = 0, tpx = 0;
+    const COLORS = ["#ffd56a", "#ff3b5c", "#3dffb0", "#8fd3ff", "#ffffff", "#c38bff", "#ff9a3d"];
+    const mkFlake = (initial) => {
+      const z = Math.random();
+      const crystal = z > 0.55 && Math.random() < 0.35;
+      const bokeh = z > 0.93 && !crystal;
+      return {
+        x: Math.random() * W, y: initial ? Math.random() * H : -20 - Math.random() * 60, z,
+        r: bokeh ? 9 + Math.random() * 9 : crystal ? 6 + z * 9 : 1.1 + z * 3.6,
+        vy: 18 + z * 62 + Math.random() * 10, sw: 8 + z * 26, ph: Math.random() * 6.28, fr: 0.4 + Math.random() * 0.9,
+        a: bokeh ? 0.18 : 0.35 + z * 0.6, crystal, bokeh, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 1.4,
+      };
+    };
+    const resize = () => {
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+      cv.style.width = W + "px"; cv.style.height = H + "px";
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const target = reduce ? 30 : Math.max(45, Math.min(soft ? 110 : 150, Math.round((W * H) / (soft ? 11000 : 8500))));
+      while (flakes.length < target) flakes.push(mkFlake(true));
+      if (flakes.length > target) flakes.length = target;
+    };
+    const burst = (x, y) => {
+      const c1 = COLORS[(Math.random() * COLORS.length) | 0], c2 = COLORS[(Math.random() * COLORS.length) | 0];
+      const n = (soft ? 54 : 84) + ((Math.random() * 26) | 0), sp = (soft ? 150 : 190) + Math.random() * 120, glitter = Math.random() < 0.4;
+      for (let i = 0; i < n; i++) {
+        const ang = (i / n) * Math.PI * 2 + Math.random() * 0.12, v = sp * (0.6 + Math.random() * 0.45);
+        parts.push({ x, y, h: [x, y], vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, life: 0, max: 1.3 + Math.random() * 0.9,
+          c: Math.random() < 0.5 ? c1 : c2, w: 1.8 + Math.random() * 1.4, gl: glitter });
+      }
+      // içəridə ikinci, kiçik halqa
+      for (let i = 0; i < 18; i++) {
+        const ang = (i / 18) * Math.PI * 2, v = sp * 0.32;
+        parts.push({ x, y, h: [x, y], vx: Math.cos(ang) * v, vy: Math.sin(ang) * v, life: 0, max: 1.0, c: "#ffffff", w: 1.6, gl: true });
+      }
+      parts.push({ flash: true, x, y, life: 0, max: 0.4, c: c1 });
+    };
+    const launch = () => {
+      const x = W * (0.15 + Math.random() * 0.7);
+      rockets.push({ x, y: H + 10, h: [x, H + 10], vx: (Math.random() - 0.5) * 40, vy: -(H * 0.9 + Math.random() * H * 0.35), ty: H * (0.14 + Math.random() * 0.26) });
+    };
+    const onMove = (e) => { const cx = (e.touches ? e.touches[0].clientX : e.clientX); tpx = (cx / Math.max(1, W) - 0.5) * 2; };
+    const onVis = () => { running = !document.hidden; if (running) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    function tick(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      px += (tpx - px) * 0.04;
+      ctx.clearRect(0, 0, W, H);
+      const t = now / 1000;
+      const wind = Math.sin(t * 0.25) * 14;
+      // qar
+      ctx.globalCompositeOperation = "source-over";
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.vy * dt; f.ph += f.fr * dt; f.rot += f.vr * dt;
+        const x = f.x + Math.sin(f.ph) * f.sw + wind * f.z + px * f.z * 28;
+        if (f.y > H + 30) { flakes[i] = mkFlake(false); continue; }
+        ctx.globalAlpha = f.a;
+        if (f.crystal) {
+          const s = f.r * 2; ctx.save(); ctx.translate(x, f.y); ctx.rotate(f.rot); ctx.drawImage(crys, -s / 2, -s / 2, s, s); ctx.restore();
+        } else {
+          const s = f.r * 2; ctx.drawImage(dot, x - s / 2, f.y - s / 2, s, s);
+        }
+      }
+      // fişənglər
+      if (!reduce) {
+        if (now > nextFw) { launch(); if (!soft && Math.random() < 0.35) setTimeout(launch, 260); nextFw = now + (soft ? 6500 + Math.random() * 5000 : 3200 + Math.random() * 3600); }
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.vy += 520 * dt; r.x += r.vx * dt; r.y += r.vy * dt;
+          r.h.push(r.x, r.y); if (r.h.length > 24) r.h.splice(0, 2);
+          ctx.globalAlpha = 0.85; ctx.strokeStyle = "#ffd98a"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(r.h[0], r.h[1]); for (let j = 2; j < r.h.length; j += 2) ctx.lineTo(r.h[j], r.h[j + 1]); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.drawImage(glow("#ffd98a"), r.x - 9, r.y - 9, 18, 18);
+          if (r.y <= r.ty || r.vy >= -40) { burst(r.x, r.y); rockets.splice(i, 1); }
+        }
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i]; p.life += dt;
+          const k = 1 - p.life / p.max;
+          if (k <= 0) { parts.splice(i, 1); continue; }
+          if (p.flash) {
+            ctx.globalAlpha = k * 0.6; const s = 190 * (1 - k * 0.45);
+            ctx.drawImage(glow(p.c), p.x - s / 2, p.y - s / 2, s, s); continue;
+          }
+          p.vx *= 0.982; p.vy = p.vy * 0.982 + 75 * dt;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          p.h.push(p.x, p.y); if (p.h.length > 16) p.h.splice(0, 2);
+          const flick = p.gl && k < 0.6 ? (Math.random() < 0.5 ? 1 : 0.2) : 1;
+          ctx.globalAlpha = Math.min(1, k * 1.3) * flick;
+          ctx.strokeStyle = p.c; ctx.lineWidth = p.w;
+          ctx.beginPath(); ctx.moveTo(p.h[0], p.h[1]); for (let j = 2; j < p.h.length; j += 2) ctx.lineTo(p.h[j], p.h[j + 1]); ctx.stroke();
+          const s = 6 + 10 * k; ctx.drawImage(glow(p.c), p.x - s / 2, p.y - s / 2, s, s);
+        }
+        if (parts.length > 900) parts.splice(0, parts.length - 900);
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      raf = requestAnimationFrame(tick);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("mousemove", onMove, { passive: true });
+    window.addEventListener("touchmove", onMove, { passive: true });
+    document.addEventListener("visibilitychange", onVis);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      running = false; cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("touchmove", onMove);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [soft]);
+  if (!NEWYEAR) return null;
+  return (
+    <>
+      <style>{NY_CSS}</style>
+      <canvas ref={ref} className="ny-fx" aria-hidden="true" />
+    </>
+  );
+}
+
+function NySantaHat() {
+  return (
+    <svg className="ny-hat" viewBox="0 0 40 34" aria-hidden="true">
+      <path d="M4 26 C8 10 20 2 30 6 C34 8 36 14 37 20 C30 16 24 17 19 22 Z" fill="#d7192f" />
+      <path d="M30 6 C34 8 36 14 37 20 C33 18 31 13 30 6 Z" fill="#a80f22" />
+      <rect x="1" y="23" width="26" height="8" rx="4" fill="#fff" />
+      <circle cx="37" cy="22" r="4.2" fill="#fff" />
+    </svg>
+  );
+}
+
+function NyGarland({ fixed = false }) {
+  if (!NEWYEAR) return null;
+  const cols = ["#ff3b5c", "#ffd56a", "#35e08f", "#5fb8ff", "#ff7ad9", "#ff9a3d"];
+  return (
+    <div className={"ny-garland" + (fixed ? " fixed" : "")} aria-hidden="true">
+      {Array.from({ length: 42 }).map((_, i) => (
+        <div className="ny-gcell" key={i}>
+          <svg viewBox="0 0 64 18" preserveAspectRatio="none"><path d="M0 2 Q32 22 64 2" fill="none" stroke="#1d3a26" strokeWidth="2" /></svg>
+          <span className="ny-bulb" style={{ "--c": cols[i % cols.length], "--d": ((i * 0.37) % 2.4).toFixed(2) + "s" }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NewYearMusic() {
+  const [playing, setPlaying] = useState(false);
+  const [tip, setTip] = useState(true);
+  useEffect(() => {
+    if (!NEWYEAR) return;
+    const sync = () => setPlaying(!!(nyAudio && !nyAudio.paused));
+    nySubs.add(sync); sync();
+    const go = (e) => {
+      try { if (e && e.target && e.target.closest && e.target.closest(".ny-music")) return; } catch (er) {}
+      nyTryPlay();
+    };
+    const evs = ["pointerdown", "touchstart", "keydown", "click"];
+    evs.forEach((ev) => window.addEventListener(ev, go, { passive: true }));
+    if (nyResume) { nyResume = false; nyTryPlay(); } else nyTryPlay(); // brauzer icazə verərsə dərhal
+    const tt = setTimeout(() => setTip(false), 4200);
+    return () => {
+      evs.forEach((ev) => window.removeEventListener(ev, go));
+      nySubs.delete(sync); clearTimeout(tt);
+      if (nyAudio && !nyAudio.paused) { nyResume = true; nyAudio.pause(); }
+    };
+  }, []);
+  if (!NEWYEAR) return null;
+  return (
+    <button className={"ny-music" + (playing ? " on" : "")} onClick={(e) => { e.stopPropagation(); nyToggle(); }}
+      title={playing ? "Musiqini dayandır" : "Yeni il musiqisi"} aria-label="Yeni il musiqisi">
+      {playing ? (<span className="nm-eq"><i /><i /><i /><i /></span>) : (<span className="nm-ic">🎵</span>)}
+      {tip && !playing && <span className="nm-tip">🎄 Toxun — Yeni il mahnısı başlasın</span>}
+    </button>
+  );
+}
+
+function NewYearBanner({ name, compact = false }) {
+  const [closed, setClosed] = useState(() => { try { return sessionStorage.getItem("ny-banner-closed") === "1"; } catch (e) { return false; } });
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  if (!NEWYEAR || closed) return null;
+  const left = Math.max(0, NY_TARGET - now);
+  const dd = Math.floor(left / 86400000), hh = Math.floor((left % 86400000) / 3600000), mm = Math.floor((left % 3600000) / 60000), ss = Math.floor((left % 60000) / 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  const clean = String(name || "").trim();
+  const shareText = "🎄 Yeni iliniz mübarək! 2027-ci il sizə sevinc, can sağlığı və uğur gətirsin! ✨\n\nSkyFlix Azerbaycan — https://skyflixazerbaycan.com";
+  const close = () => { try { sessionStorage.setItem("ny-banner-closed", "1"); } catch (e) {} setClosed(true); };
+  return (
+    <section className={"ny-card" + (compact ? " cmp" : "")} aria-label="Yeni il təbriki">
+      <div className="ny-aur" /><div className="ny-stars" />
+      <svg className="ny-snowcap" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0 H1200 V8 C1170 18 1140 10 1110 15 C1075 21 1050 9 1010 13 C975 17 950 8 910 12 C870 19 845 9 805 14 C770 18 740 8 700 12 C660 19 630 9 595 13 C560 18 530 8 490 13 C455 19 425 9 385 13 C350 17 320 8 280 12 C245 18 215 9 180 14 C140 20 110 9 75 13 C45 17 20 9 0 12 Z" fill="#fbfdff" />
+      </svg>
+      <svg className="ny-baub l" width="34" height="78" viewBox="0 0 34 78" aria-hidden="true">
+        <line x1="17" y1="0" x2="17" y2="42" stroke="#d9b24c" strokeWidth="1.5" />
+        <rect x="13" y="40" width="8" height="6" rx="1.5" fill="#d9b24c" />
+        <circle cx="17" cy="60" r="15" fill="#c8102e" /><circle cx="12" cy="55" r="4" fill="rgba(255,255,255,.55)" />
+        <path d="M3 60 Q17 66 31 60" stroke="#ffd66e" strokeWidth="2" fill="none" />
+      </svg>
+      <svg className="ny-baub r" width="30" height="64" viewBox="0 0 30 64" aria-hidden="true">
+        <line x1="15" y1="0" x2="15" y2="30" stroke="#d9b24c" strokeWidth="1.5" />
+        <rect x="11" y="28" width="8" height="6" rx="1.5" fill="#d9b24c" />
+        <circle cx="15" cy="47" r="13" fill="#1b8a5a" /><circle cx="10" cy="42" r="3.5" fill="rgba(255,255,255,.55)" />
+        <path d="M3 47 Q15 53 27 47" stroke="#ffd66e" strokeWidth="2" fill="none" />
+      </svg>
+      <button className="ny-x" onClick={close} aria-label="Bağla">×</button>
+      <div className="ny-in">
+        <div className="ny-yr">
+          <span className="ny-spark" style={{ left: "12%", top: "16%" }}>✦</span>
+          <span className="ny-spark" style={{ right: "10%", top: "8%", animationDelay: ".8s" }}>✦</span>
+          <span className="ny-spark" style={{ right: "18%", bottom: "8%", animationDelay: "1.5s", fontSize: 12 }}>✦</span>
+          <span className="ny-spark" style={{ left: "20%", bottom: "4%", animationDelay: "2s", fontSize: 11 }}>✦</span>
+          <div className="ny-y3d" data-t="2027"><span className="f">2027</span></div>
+        </div>
+        <div>
+          <div className="ny-kick">✦ SkyFlix Azerbaycan ✦</div>
+          <h2 className="ny-tt">Yeni iliniz <span className="nw"><span>mübarək!</span> 🎄</span></h2>
+          <p className="ny-msg">
+            {clean ? <>Hörmətli <b>{clean}</b>, </> : <>Əziz müştərimiz, </>}
+            {compact ? (
+              <>SkyFlix Azerbaycan ailəsi olaraq sizi <b>2027-ci il</b> münasibətilə ürəkdən təbrik edirik! Can sağlığı, xoşbəxtlik və sevimli filmlərlə dolu gecələr arzulayırıq ✨</>
+            ) : (
+              <>SkyFlix Azerbaycan ailəsi olaraq sizi qarşıdan gələn <b>2027-ci il</b> münasibətilə ürəkdən təbrik edirik!
+              Yeni ildə sizə can sağlığı, xoşbəxtlik, uğurlar və sevimli filmlərlə dolu isti gecələr arzulayırıq.
+              Bizi seçdiyiniz və bizə güvəndiyiniz üçün təşəkkür edirik! ✨</>
+            )}
+          </p>
+          {left > 0 ? (
+            <>
+              <div className="ny-cdlbl">Yeni ilə qalıb:</div>
+              <div className="ny-cd">
+                <div><b>{dd}</b><small>gün</small></div>
+                <div><b>{pad(hh)}</b><small>saat</small></div>
+                <div><b>{pad(mm)}</b><small>dəq</small></div>
+                <div><b>{pad(ss)}</b><small>san</small></div>
+              </div>
+            </>
+          ) : (
+            <div className="ny-done">🎆 2027 gəldi! Yeni iliniz mübarək! 🎆</div>
+          )}
+          <div className="ny-act">
+            <a className="ny-share" href={"https://wa.me/?text=" + encodeURIComponent(shareText)} target="_blank" rel="noreferrer">🎁 Dostunu təbrik et</a>
+            <span className="ny-sign">Hörmətlə, SkyFlix Azerbaycan komandası</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AdOverlay({ whatsapp, onClose }) {
   const [sec, setSec] = useState(12);
   const [loaded, setLoaded] = useState(false);
   const [muted, setMuted] = useState(true);
   const videoRef = useRef(null);
+  useEffect(() => { nySetHold(true); return () => nySetHold(false); }, []);
+  const done = () => { nySetHold(false); onClose(); };
   const unmute = () => {
     const v = videoRef.current; if (!v) return;
     v.muted = false; v.volume = 1; setMuted(false);
@@ -3974,7 +4417,7 @@ function AdOverlay({ whatsapp, onClose }) {
     const full = "994557857203";
     const msg = encodeURIComponent("Salam! Eşref Tek (Amazon Prime Video) almaq istəyirəm — 3.99 AZN");
     try { window.open("https://wa.me/" + full + "?text=" + msg, "_blank"); } catch (e) {}
-    onClose();
+    done();
   };
   return (
     <div className="adx-ov" role="dialog" aria-label="Reklam">
@@ -4032,7 +4475,7 @@ function AdOverlay({ whatsapp, onClose }) {
           <video ref={videoRef} className="adx-video" src="/esref-reklam.mp4" autoPlay muted playsInline loop
             onLoadedData={() => setLoaded(true)} onCanPlay={() => setLoaded(true)} />
           <button className={"adx-skip" + (sec === 0 ? " on" : "")} disabled={sec > 0}
-            onClick={() => { if (sec === 0) onClose(); }}>
+            onClick={() => { if (sec === 0) done(); }}>
             {sec > 0 ? ("Keç  " + sec) : "Reklamı keç ✕"}
           </button>
           <button className="adx-sound" onClick={toggleSound} aria-label="Səs">
@@ -4046,7 +4489,7 @@ function AdOverlay({ whatsapp, onClose }) {
         </div>
         <div className="adx-actions">
           <button className="adx-buy" onClick={buy}>Almaq istəyirəm</button>
-          <button className="adx-no" onClick={onClose}>İstəmirəm</button>
+          <button className="adx-no" onClick={done}>İstəmirəm</button>
         </div>
       </div>
     </div>
@@ -4341,13 +4784,16 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   }
 
   return (
-    <div className={"sa-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "")}>
+    <div className={"sa-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "") + (NEWYEAR ? " ny-on" : "")}>
       {(result?.status === "ok" || result?.status === "expired") && !adClosed && (
         <AdOverlay whatsapp={whatsapp} onClose={() => setAdClosed(true)} />
       )}
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
       {VICTORY && <VictoryMusic />}
+      {NEWYEAR && <NewYearFX soft />}
+      {NEWYEAR && <NyGarland fixed />}
+      {NEWYEAR && !VICTORY && <NewYearMusic />}
       <style>{`
         .sa-root{min-height:100vh;background:#150708;color:#F5EBEA;font-family:Inter,system-ui,sans-serif;
           display:flex;flex-direction:column;align-items:center;padding:28px 18px 40px;}
@@ -4573,6 +5019,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
 
       <HwBanner />
       <VictoryBanner />
+      {NEWYEAR && <NewYearBanner compact name={result?.name} />}
 
       <div className="sa-card" key={result ? result.status : "form"}>
         {(result?.status === "ok" || result?.status === "expired") && (
@@ -8883,12 +9330,13 @@ function MainApp() {
   };
 
   return (
-    <div className={`ab-root ${theme === "dark" ? "dark" : ""}${HALLOWEEN ? " hw-on" : ""}${VICTORY ? " vc-on" : ""}`}>
+    <div className={`ab-root ${theme === "dark" ? "dark" : ""}${HALLOWEEN ? " hw-on" : ""}${VICTORY ? " vc-on" : ""}${NEWYEAR ? " ny-on" : ""}`}>
       {HALLOWEEN && <HalloweenFX noDemon />}
       {VICTORY && <VictoryFX />}
+      {NEWYEAR && <NewYearFX />}
       <HwBanner />
       <VictoryBanner />
-      {VICTORY ? <VictoryMusic /> : <VideoWidget videoIds={SITE_PLAYLIST} />}
+      {VICTORY ? <VictoryMusic /> : NEWYEAR ? <NewYearMusic /> : <VideoWidget videoIds={SITE_PLAYLIST} />}
       <LiveChatButton settings={settings} />
       <FakePurchaseWidget products={products} />
       <OnlineCounter count={onlineCount} />
@@ -9904,6 +10352,7 @@ function MainApp() {
         <button className="ab-brand" onClick={() => navigate("home")}>
           <span className="ab-brand-mark">
             <img src="/skyflix-icon.png" alt="SkyFlix" />
+            {NEWYEAR && <NySantaHat />}
           </span>
           SkyFlix Azerbaycan
         </button>
@@ -9989,6 +10438,7 @@ function MainApp() {
             <Menu size={20} />
           </button>
         </div>
+        {NEWYEAR && <NyGarland />}
       </nav>
 
       {menuOpen && (
@@ -10004,6 +10454,7 @@ function MainApp() {
               <X size={20} />
             </button>
           </div>
+          {NEWYEAR && <div className="ny-menu-strip">🎄 Yeni iliniz mübarək! <b>2027</b> ✨</div>}
           {NAV_ITEMS.map((item) => (
             <button key={item.key} className="ab-navlink" onClick={() => navigate(item.key)}>
               {t(item.labelKey)}
@@ -10044,6 +10495,7 @@ function MainApp() {
       )}
 
       <main className="ab-page" key={page}>
+        {NEWYEAR && (page === "home" || page === "hesab") && <NewYearBanner />}
         {page === "home" && <HomePage go={go} products={products} onAdd={addToCart} lang={lang} t={t} reviews={reviews} onOpenReviews={setReviewsModalProduct} favorites={favorites} onFav={toggleFavorite} />}
         {page === "paketler" && <PaketlerPage products={products} onAdd={addToCart} t={t} reviews={reviews} onOpenReviews={setReviewsModalProduct} categories={categories} go={go} favorites={favorites} onFav={toggleFavorite} />}
         {page.startsWith("mehsul-") && (
@@ -10807,17 +11259,21 @@ function PortalPage() {
   }
 
   return (
-    <div className={"pt-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "")}>
+    <div className={"pt-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "") + (NEWYEAR ? " ny-on" : "")}>
       <style>{PORTAL_CSS}</style>
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
       {VICTORY && <VictoryMusic />}
+      {NEWYEAR && <NewYearFX soft />}
+      {NEWYEAR && <NyGarland fixed />}
+      {NEWYEAR && !VICTORY && <NewYearMusic />}
       <div className="pt-top">
         <div className="pt-brand"><span className="ic">▶</span> SkyFlix Azerbaycan</div>
         <div className="pt-secure">🔒 Təhlükəsiz</div>
       </div>
       <HwBanner />
       <VictoryBanner />
+      {NEWYEAR && <NewYearBanner compact />}
       {screen === "auth" && renderAuth()}
       {screen === "auth" && <PortalReels videos={vids} />}
       {screen === "pay" && renderPay()}
