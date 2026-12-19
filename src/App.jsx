@@ -9495,6 +9495,30 @@ function MainApp() {
         }
 
         .ab-navright{ display:flex; align-items:center; gap:8px; }
+        .ab-loginbtn{ gap:6px; align-items:center; font-family:'Inter',sans-serif; font-size:13.5px; font-weight:700; padding:8px 12px; }
+        .ab-mm-cta{ display:flex; flex-direction:column; gap:10px; margin:4px 0 14px; }
+        .ab-mm-btn{ display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px; border-radius:14px; border:1px solid var(--line);
+          background:var(--surface); color:var(--text); font-family:'Inter',sans-serif; font-size:15.5px; font-weight:700; cursor:pointer; text-align:left; }
+        .ab-mm-btn .ab-mm-ic{ font-size:20px; line-height:1; display:flex; }
+        .ab-mm-btn small{ display:block; font-size:12px; font-weight:500; color:var(--muted); margin-top:3px; }
+        .ab-mm-btn.primary{ background:linear-gradient(135deg,var(--gold),#ff4d5e); color:#fff; border-color:transparent; box-shadow:0 10px 24px -10px rgba(225,18,42,.6); }
+        .ab-mm-btn.primary small{ color:rgba(255,255,255,.88); }
+        @media(max-width:799px){
+          .ab-nav, .ab-nav.solid{ padding:10px 4vw; gap:8px; }
+          .ab-brand{ font-size:16px; gap:8px; min-width:0; flex-shrink:1; }
+          .ab-brand-text{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+          .ab-brand-mark{ width:28px; height:28px; }
+          .ab-navright{ gap:6px; flex-shrink:0; }
+          .ab-nav-theme, .ab-nav-lang, .ab-nav-order{ display:none !important; }
+          .ab-accountbtn, .ab-menubtn{ padding:8px; }
+          .ab-loginbtn{ padding:8px 11px; }
+          .ab-navbalance{ padding:6px 9px; font-size:12.5px; gap:4px; }
+          .ab-navbalance-plus{ display:none !important; }
+        }
+        @media(max-width:430px){
+          .ab-nav.authed .ab-brand-text{ display:none; }
+          .ab-navbalance svg{ display:none; }
+        }
         .ab-menubtn{
           display:flex; background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:9px;
           color:var(--text); cursor:pointer; transition:all .2s ease;
@@ -9685,7 +9709,7 @@ function MainApp() {
         .ab-cart-total{ font-family:'JetBrains Mono',monospace; color:var(--gold); font-size:22px; }
 
         .ab-mobilemenu{
-          position:fixed; inset:0; z-index:50;
+          position:fixed; inset:0; z-index:200; overflow-y:auto;
           background:var(--bg); opacity:0.98;
           display:flex; flex-direction:column;
           padding:20px 6vw;
@@ -10348,13 +10372,13 @@ function MainApp() {
       `}</style>
 
       <ProductTicker products={products} />
-      <nav className={`ab-nav ${navSolid ? "solid" : ""}`}>
+      <nav className={`ab-nav ${navSolid ? "solid" : ""}${session ? " authed" : ""}`}>
         <button className="ab-brand" onClick={() => navigate("home")}>
           <span className="ab-brand-mark">
             <img src="/skyflix-icon.png" alt="SkyFlix" />
             {NEWYEAR && <NySantaHat />}
           </span>
-          SkyFlix Azerbaycan
+          <span className="ab-brand-text">SkyFlix Azerbaycan</span>
         </button>
         <div className="ab-navlinks">
           {NAV_ITEMS.map((item) => (
@@ -10369,13 +10393,13 @@ function MainApp() {
         </div>
         <div className="ab-navright">
           <button
-            className="ab-langbtn"
+            className="ab-langbtn ab-nav-theme"
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             title="Tema / Theme"
           >
             {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <div className="ab-langwrap">
+          <div className="ab-langwrap ab-nav-lang">
             <button className="ab-langbtn" onClick={() => setLangMenuOpen((v) => !v)} title="Dil / Language / ენა">
               {LANG_NAMES[lang]}
             </button>
@@ -10428,10 +10452,11 @@ function MainApp() {
               <span className="ab-navbalance-plus">+</span>
             </button>
           )}
-          <button className="ab-accountbtn" onClick={() => navigate("hesab")} aria-label={t("myAccount")} title={t("myAccount")}>
+          <button className={"ab-accountbtn" + (session ? "" : " ab-loginbtn")} onClick={() => navigate("hesab")} aria-label={t("myAccount")} title={t("myAccount")}>
             <User size={18} />
+            {!session && <span>Giriş</span>}
           </button>
-          <button className="ab-btn ab-btn-gold" onClick={() => navigate("elaqe")}>
+          <button className="ab-btn ab-btn-gold ab-nav-order" onClick={() => navigate("elaqe")}>
             {t("orderNow")} <ChevronRight size={15} />
           </button>
           <button className="ab-menubtn" onClick={() => setMenuOpen(true)} aria-label="Menyunu aç">
@@ -10455,14 +10480,27 @@ function MainApp() {
             </button>
           </div>
           {NEWYEAR && <div className="ny-menu-strip">🎄 Yeni iliniz mübarək! <b>2027</b> ✨</div>}
+          <div className="ab-mm-cta">
+            <button className={"ab-mm-btn" + (session ? "" : " primary")} onClick={() => navigate("hesab")}>
+              <span className="ab-mm-ic"><User size={20} /></span>
+              <span>
+                {session ? "Şəxsi kabinetim" : "Giriş / Qeydiyyat"}
+                <small>{session ? "Balans, sifarişlər və bildirişlər" : "Hesab yaradın və ya hesabınıza daxil olun"}</small>
+              </span>
+            </button>
+            <button className="ab-mm-btn" onClick={() => { setMenuOpen(false); window.location.hash = "hesabgiris"; }}>
+              <span className="ab-mm-ic">📺</span>
+              <span>
+                Abunəlik kabinetim
+                <small>Netflix, YouTube və s. — nömrə və PIN ilə giriş</small>
+              </span>
+            </button>
+          </div>
           {NAV_ITEMS.map((item) => (
             <button key={item.key} className="ab-navlink" onClick={() => navigate(item.key)}>
               {t(item.labelKey)}
             </button>
           ))}
-          <button className="ab-navlink" onClick={() => navigate("hesab")}>
-            {t("myAccount")}
-          </button>
           <button className="ab-navlink" onClick={() => navigate("sebet")}>
             {t("myCart")} {cartCount > 0 ? `(${cartCount})` : ""}
           </button>
