@@ -1324,6 +1324,7 @@ function HxBottomNav({ page, go, cartCount }) {
   ];
   return (
     <nav className="hx-bnav" aria-label="Aşağı menyu">
+      <style>{HX_CSS}</style>
       {items.map((it) => {
         const I = it.i;
         return (
@@ -2037,8 +2038,39 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [showRules, setShowRules] = useState(false);
+  const [online, setOnline] = useState(null);
+  const [showManual, setShowManual] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/epoint/config", { cache: "no-store" }).then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((j) => { if (alive) setOnline(!!j.enabled); }).catch(() => { if (alive) setOnline(false); });
+    return () => { alive = false; };
+  }, []);
 
   const amt = Math.max(0, parseFloat(String(amount).replace(",", ".")) || 0);
+
+  async function payOnline(method) {
+    setMsg("");
+    if (amt < 1) return setMsg("Minimum balans artırma 1 ₼-dır.");
+    if (amt > 500) return setMsg("Bir dəfəyə maksimum 500 ₼ artırmaq olar.");
+    setBusy(true);
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (!token) { setBusy(false); return setMsg("Ödəniş üçün hesabınıza daxil olun."); }
+      const r = await fetch("/api/epoint/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ amount: amt, method }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.message || "Ödəniş səhifəsi açılmadı. Bir az sonra yenidən cəhd edin.");
+      window.location.href = j.url;
+    } catch (e) {
+      setMsg(e.message || "Xəta baş verdi.");
+      setBusy(false);
+    }
+  }
   const cb = cashbackFor(amt);
   const waDigits = String(whatsapp || "517873090").replace(/[^0-9]/g, "");
 
@@ -2104,6 +2136,24 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
         </div>
       )}
 
+      {online && (
+        <div className="ep-online">
+          <div className="ep-online-h">⚡ Ani ödəniş — balans dərhal artır</div>
+          <div className="ep-online-btns">
+            <button className="ep-pay ep-card" disabled={busy} onClick={() => payOnline("card")}>
+              <CreditCard size={18} /> {busy ? "Açılır..." : "Kartla ödə"}
+            </button>
+            <button className="ep-pay ep-wallet" disabled={busy} onClick={() => payOnline("wallet")}>
+              Apple Pay · Google Pay
+            </button>
+          </div>
+          <div className="ep-online-note">Visa · Mastercard · Apple Pay · Google Pay — təhlükəsiz ödəniş Epoint vasitəsilə. Cashback avtomatik əlavə olunur.</div>
+          <button className="ab-topup-ruleslink" onClick={() => setShowManual((v) => !v)}>
+            {showManual ? "Kartdan karta köçürməni gizlət" : "və ya kartdan karta köçürmə ilə ödə (qəbz yükləməklə)"}
+          </button>
+        </div>
+      )}
+      {(online === false || showManual) && (<>
       <div className="ab-topup-card">
         <div className="ab-topup-card-row"><span>Ad</span><strong>{PAY_CARD_NAME}</strong></div>
         <div className="ab-topup-card-row"><span>Bank</span><strong>{PAY_CARD_BANK}</strong></div>
@@ -2141,6 +2191,93 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
           {busy ? "Göndərilir..." : "Ödədim, qəbzi göndər"}
         </button>
         <button className="ab-btn ab-btn-ghost" onClick={onClose}>Bağla</button>
+      </div>
+      </>)}
+      {online && !showManual && (
+        <button className="ab-btn ab-btn-ghost" style={{ width: "100%", justifyContent: "center" }} onClick={onClose}>Bağla</button>
+      )}
+      <style>{EP_CSS}</style>
+    </div>
+  );
+}
+
+const EP_CSS = `
+.ep-online{margin:12px 0 6px;padding:14px;border-radius:16px;border:1px solid rgba(225,18,42,.35);
+  background:linear-gradient(160deg,rgba(225,18,42,.10),transparent 70%),var(--surface);}
+.ep-online-h{font-weight:800;font-size:14px;margin-bottom:10px;}
+.ep-online-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ep-pay{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:13px;border:0;cursor:pointer;
+  font-family:'Inter',sans-serif;font-size:15px;font-weight:700;transition:transform .12s;}
+.ep-pay:active{transform:scale(.97);}
+.ep-pay:disabled{opacity:.6;cursor:wait;}
+.ep-card{background:var(--gold);color:#fff;box-shadow:0 10px 22px -10px rgba(225,18,42,.7);}
+.ep-wallet{background:#000;color:#fff;border:1px solid rgba(255,255,255,.25);font-size:13.5px;}
+.ep-online-note{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.45;}
+.ep-ret{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;}
+.ep-ret-box{width:min(380px,100%);border-radius:20px;padding:26px 22px;text-align:center;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7);font-family:'Inter',sans-serif;}
+.ep-ret-ic{font-size:44px;line-height:1;margin-bottom:10px;}
+.ep-ret-t{font-weight:800;font-size:19px;margin-bottom:6px;}
+.ep-ret-s{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:18px;}
+.ep-spin{width:40px;height:40px;margin:0 auto 14px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:epspin 1s linear infinite;}
+@keyframes epspin{to{transform:rotate(360deg)}}
+`;
+
+// Epoint-dən qayıdanda ödəniş nəticəsini göstərir (?pay=success|error&o=ORDER)
+function EpointReturn({ session }) {
+  const [st, setSt] = useState(null);
+  const token = session?.access_token;
+  useEffect(() => {
+    let q;
+    try { q = new URLSearchParams(window.location.search); } catch (e) { return; }
+    const pay = q.get("pay"), o = q.get("o");
+    if (!pay || !o) return;
+    setSt({ phase: "checking" });
+    if (!token) return;
+    let n = 0, stop = false;
+    const run = async () => {
+      try {
+        const r = await fetch("/api/epoint/check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: JSON.stringify({ order_id: o }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (stop) return;
+        if (j.status === "success") { setSt({ phase: "success", amount: j.amount, cashback: j.cashback }); return; }
+        if (j.status === "failed" || j.status === "amount_mismatch" || (pay === "error" && n >= 1)) { setSt({ phase: "failed" }); return; }
+      } catch (e) {}
+      if (stop) return;
+      if (++n < 8) setTimeout(run, 2500); else setSt({ phase: "pending" });
+    };
+    run();
+    return () => { stop = true; };
+  }, [token]);
+  if (!st) return null;
+  const done = () => { window.location.replace(window.location.origin + "/#hesab"); };
+  return (
+    <div className="ep-ret">
+      <style>{EP_CSS}</style>
+      <div className="ep-ret-box">
+        {st.phase === "checking" && (<><div className="ep-spin" /><div className="ep-ret-t">Ödəniş yoxlanılır…</div><div className="ep-ret-s">Bir neçə saniyə gözləyin.</div></>)}
+        {st.phase === "success" && (<>
+          <div className="ep-ret-ic">✅</div>
+          <div className="ep-ret-t">Balansınız artırıldı!</div>
+          <div className="ep-ret-s">+{Number(st.amount).toFixed(2)} ₼{st.cashback > 0 ? ` və +${st.cashback} ₼ cashback` : ""} balansınıza əlavə olundu.</div>
+          <button className="ab-btn ab-btn-gold" style={{ width: "100%", justifyContent: "center" }} onClick={done}>Hesabıma bax</button>
+        </>)}
+        {st.phase === "failed" && (<>
+          <div className="ep-ret-ic">⚠️</div>
+          <div className="ep-ret-t">Ödəniş tamamlanmadı</div>
+          <div className="ep-ret-s">Kartınızdan pul çıxılmayıb. Yenidən cəhd edə bilərsiniz.</div>
+          <button className="ab-btn ab-btn-gold" style={{ width: "100%", justifyContent: "center" }} onClick={done}>Bağla</button>
+        </>)}
+        {st.phase === "pending" && (<>
+          <div className="ep-ret-ic">⏳</div>
+          <div className="ep-ret-t">Ödəniş emal olunur</div>
+          <div className="ep-ret-s">Bank təsdiqi gələn kimi balansınız avtomatik artırılacaq. Problem olarsa bizə yazın.</div>
+          <button className="ab-btn ab-btn-gold" style={{ width: "100%", justifyContent: "center" }} onClick={done}>Bağla</button>
+        </>)}
       </div>
     </div>
   );
@@ -11326,6 +11463,7 @@ function MainApp() {
         )}
       </main>
       <HxBottomNav page={page} go={navigate} cartCount={cartCount} />
+      <EpointReturn session={session} />
 
       <footer className="ab-footer">
         <button className="ab-brand" style={{ fontSize: 15 }} onClick={() => navigate("home")}>
