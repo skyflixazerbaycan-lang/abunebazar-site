@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Shield, Clock, MessageCircle, Ticket, ChevronRight, Star, Menu, X, User, ShoppingCart, Minus, Plus, Play, Pause, VolumeX, Wallet, Ban, Send, CheckCircle2, LayoutGrid, Tv, Music2, Bot, Zap, BadgeCheck, Headset, Gamepad2, MessageSquare, Sun, Moon, Film, Book, Dumbbell, Palette, Camera, Briefcase, Copy, Gift, CreditCard, RotateCw, Tag, Search, KeyRound, Trash2, Eye, EyeOff, Upload, FileText, ChevronDown, Bell } from "lucide-react";
+import { Shield, Clock, MessageCircle, Ticket, ChevronRight, Star, Menu, X, User, ShoppingCart, Minus, Plus, Play, Pause, VolumeX, Wallet, Ban, Send, CheckCircle2, LayoutGrid, Tv, Music2, Bot, Zap, BadgeCheck, Headset, Gamepad2, MessageSquare, Sun, Moon, Film, Book, Dumbbell, Palette, Camera, Briefcase, Copy, Gift, CreditCard, RotateCw, Tag, Search, KeyRound, Trash2, Eye, EyeOff, Upload, FileText, ChevronDown, Bell, ChevronLeft, Sparkles, Radio, Scissors, Clapperboard, Coins, Users, Brush, GraduationCap, ShieldCheck, Smartphone, Flame, Crown, Percent, Home, Package } from "lucide-react";
 import { supabase } from "./supabaseClient";
 
 const ICON_MAP = {
@@ -18,7 +18,7 @@ const NAV_ITEMS = [
   { key: "elaqe", labelKey: "navContact" },
 ];
 
-const ALL_PAGES = [...NAV_ITEMS.map((n) => n.key), "admin", "hesab", "sebet"];
+const ALL_PAGES = [...NAV_ITEMS.map((n) => n.key), "admin", "hesab", "sebet", "kateqoriyalar"];
 
 const ADMIN_EMAIL = "skyflixazerbaycan@gmail.com";
 
@@ -577,7 +577,7 @@ function useGoogleFonts() {
 function useHashRoute() {
   const getPage = () => {
     const h = window.location.hash.replace("#", "");
-    if (h.startsWith("mehsul-")) return h;
+    if (h.startsWith("mehsul-") || h.startsWith("kat-") || h.startsWith("axtar-")) return h;
     return ALL_PAGES.includes(h) ? h : "home";
   };
   const [page, setPage] = useState(getPage);
@@ -798,6 +798,726 @@ function HeroSlideshow({ products }) {
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/* ===================== HX — KOMPAKT E-COMMERCE ANA SƏHİFƏ ===================== */
+const HX_CATS = [
+  { key: "netflix", label: "Netflix", icon: Tv, c: "#E50914", kw: ["netflix"] },
+  { key: "disney", label: "Disney+", icon: Sparkles, c: "#3b82f6", kw: ["disney"] },
+  { key: "spotify", label: "Spotify", icon: Music2, c: "#1DB954", kw: ["spotify"] },
+  { key: "youtube", label: "YouTube Premium", icon: Play, c: "#FF2D2D", kw: ["youtube"] },
+  { key: "prime", label: "Prime Video", icon: Film, c: "#00A8E1", kw: ["prime video", "amazon prime", "prime"] },
+  { key: "iptv", label: "IPTV", icon: Radio, c: "#f59e0b", kw: ["iptv"] },
+  { key: "ai", label: "Süni intellekt", icon: Sparkles, c: "#a855f7", kw: ["chatgpt", "gpt", "gemini", "claude", "midjourney", "copilot", "perplexity", "grok", "süni", "openai", "leonardo", "runway", "suno", "elevenlabs", "heygen", "kling", "ai"] },
+  { key: "chatgpt", label: "ChatGPT", icon: Bot, c: "#10a37f", kw: ["chatgpt", "gpt"] },
+  { key: "gemini", label: "Gemini", icon: Sparkles, c: "#4f8cff", kw: ["gemini"] },
+  { key: "canva", label: "Canva", icon: Palette, c: "#00C4CC", kw: ["canva"] },
+  { key: "capcut", label: "CapCut", icon: Scissors, c: "#e5e7eb", kw: ["capcut"] },
+  { key: "film", label: "Film və seriallar", icon: Clapperboard, c: "#f97316", kw: ["netflix", "disney", "prime video", "amazon prime", "hbo", "max", "apple tv", "megogo", "ivi", "kinopoisk", "film", "serial", "crunchyroll", "mubi", "okko", "tabii", "exxen", "blutv", "gain", "tod", "beinsports"] },
+  { key: "games", label: "Oyunlar", icon: Gamepad2, c: "#a855f7", kw: ["oyun", "game", "gta", "fifa", "fc 2", "steam", "epic", "pubg", "valorant", "minecraft", "roblox", "call of duty", "ps5", "ps4", "playstation", "xbox", "nintendo", "fortnite"] },
+  { key: "playstation", label: "PlayStation", icon: Gamepad2, c: "#2563eb", kw: ["playstation", "ps plus", "ps5", "ps4", "psn"] },
+  { key: "xbox", label: "Xbox", icon: Gamepad2, c: "#22c55e", kw: ["xbox", "game pass"] },
+  { key: "currency", label: "Oyun valyutaları", icon: Coins, c: "#eab308", kw: ["uc", "v-bucks", "vbucks", "robux", "diamond", "almaz", "valorant points", "fc points", "cp", "gem"] },
+  { key: "social", label: "Sosial media", icon: Users, c: "#ec4899", kw: ["instagram", "tiktok", "telegram", "follower", "izləyici", "discord", "snapchat", "x premium", "twitter", "facebook", "whatsapp"] },
+  { key: "design", label: "Dizayn", icon: Brush, c: "#06b6d4", kw: ["canva", "adobe", "photoshop", "figma", "capcut", "picsart", "lightroom", "illustrator", "premiere", "envato", "freepik"] },
+  { key: "edu", label: "Təhsil", icon: GraduationCap, c: "#22c55e", kw: ["duolingo", "coursera", "udemy", "skillshare", "linkedin", "grammarly", "quizlet", "chegg", "babbel", "masterclass", "təhsil", "kurs"] },
+  { key: "office", label: "Office proqramları", icon: FileText, c: "#f97316", kw: ["office", "microsoft 365", "word", "excel", "windows", "onedrive"] },
+  { key: "vpn", label: "VPN", icon: ShieldCheck, c: "#14b8a6", kw: ["vpn", "nordvpn", "expressvpn", "surfshark", "proton", "kaspersky", "eset", "antivirus"] },
+  { key: "esim", label: "eSIM", icon: Smartphone, c: "#6366f1", kw: ["esim", "e-sim"] },
+  { key: "gift", label: "Hədiyyə kartları", icon: Gift, c: "#ef4444", kw: ["gift card", "hədiyyə", "itunes", "google play", "steam wallet", "psn card", "gift"] },
+];
+const HX_CAT_BY = Object.fromEntries(HX_CATS.map((c) => [c.key, c]));
+const HX_SPECIAL = {
+  all: { title: "Bütün məhsullar", icon: LayoutGrid },
+  best: { title: "Ən çox satılanlar", icon: Flame },
+  week: { title: "Həftənin seçimləri", icon: Star },
+  cheap: { title: "Ən sərfəli təkliflər", icon: Tag },
+  new: { title: "Yeni gələnlər", icon: Sparkles },
+  premium: { title: "Premium hesablar", icon: Crown },
+  sale: { title: "Endirimdə olanlar", icon: Percent },
+  rec: { title: "Tövsiyə olunanlar", icon: BadgeCheck },
+  gaming: { title: "Oyun məhsulları", icon: Gamepad2 },
+};
+
+const hxNorm = (s) => String(s || "").toLowerCase();
+const hxReCache = {};
+function hxKw(text, kw) {
+  if (kw.length <= 3) {
+    let r = hxReCache[kw];
+    if (!r) {
+      r = new RegExp("(^|[^a-z0-9əöüğışç])" + kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z0-9əöüğışç]|$)");
+      hxReCache[kw] = r;
+    }
+    return r.test(text);
+  }
+  return text.includes(kw);
+}
+const hxText = (p) => hxNorm([p.name, p.plan, p.category, p.code].join(" "));
+function hxMatch(p, cat) {
+  if (!cat) return false;
+  if (cat.dbSlug) return p.category === cat.dbSlug;
+  if (p.category && p.category === cat.key) return true;
+  const tx = hxText(p);
+  return (cat.kw || []).some((k) => hxKw(tx, k));
+}
+function hxOld(p) {
+  const d = Number(p.discount_percent) || 0, pr = Number(p.price) || 0;
+  if (d <= 0 || d >= 95 || !pr) return null;
+  return (pr / (1 - d / 100)).toFixed(2);
+}
+function hxSeeded(arr, seed) {
+  const a = [...arr]; let s = (seed >>> 0) || 1;
+  for (let i = a.length - 1; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function hxWeekSeed() { const d = new Date(); const j = new Date(d.getFullYear(), 0, 1); return d.getFullYear() * 100 + Math.ceil(((d - j) / 86400000 + j.getDay() + 1) / 7); }
+function hxDaySeed() { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+function hxAllCats(dbCats) {
+  const out = [...HX_CATS];
+  (dbCats || []).forEach((c) => {
+    if (!c || !c.slug) return;
+    const dup = HX_CATS.some((h) => h.key === c.slug || hxNorm(h.label) === hxNorm(c.label));
+    if (!dup) out.push({ key: "db-" + c.slug, label: c.label || c.slug, icon: ICON_MAP[c.icon] || LayoutGrid, c: "#ff3b4e", dbSlug: c.slug });
+  });
+  return out;
+}
+// Açara görə məhsul siyahısı (ana səhifə bölmələri və kateqoriya səhifəsi eyni məntiqi işlədir)
+function hxListFor(key, products, dbCats, favorites, reviews) {
+  const P = products || [];
+  if (key === "all") return P;
+  if (key === "best") return P;
+  if (key === "week") return hxSeeded(P, hxWeekSeed());
+  if (key === "cheap") return [...P].sort((a, b) => Number(a.price) - Number(b.price));
+  if (key === "new") return P.some((p) => p.created_at) ? [...P].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || ""))) : [...P].reverse();
+  if (key === "premium") return P.filter((p) => /(premium|plus|\bpro\b|ultra|family|ailə|gold|max)/i.test(p.name + " " + (p.plan || "")));
+  if (key === "sale") return P.filter((p) => Number(p.discount_percent) > 0).sort((a, b) => Number(b.discount_percent) - Number(a.discount_percent));
+  if (key === "gaming") return P.filter((p) => ["games", "playstation", "xbox", "currency"].some((k) => hxMatch(p, HX_CAT_BY[k])));
+  if (key === "rec") {
+    const avg = {};
+    (reviews || []).forEach((r) => { if (!r || r.product_id == null) return; const a = avg[r.product_id] || (avg[r.product_id] = { s: 0, n: 0 }); a.s += Number(r.rating) || 0; a.n++; });
+    const fav = new Set(favorites || []);
+    const favCats = new Set(P.filter((p) => fav.has(p.id)).map((p) => p.category));
+    const score = (p) => (avg[p.id] ? avg[p.id].s / avg[p.id].n + avg[p.id].n * 0.05 : 0) + (favCats.has(p.category) && !fav.has(p.id) ? 2 : 0);
+    const rated = P.filter((p) => score(p) > 0).sort((a, b) => score(b) - score(a));
+    const rest = hxSeeded(P.filter((p) => score(p) <= 0), hxDaySeed());
+    return [...rated, ...rest];
+  }
+  const cat = hxAllCats(dbCats).find((c) => c.key === key);
+  return cat ? P.filter((p) => hxMatch(p, cat)) : [];
+}
+function useHxMobile() {
+  const q = () => (typeof window !== "undefined" ? window.innerWidth < 800 : true);
+  const [m, setM] = useState(q);
+  useEffect(() => { const f = () => setM(q()); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  return m;
+}
+function hxGoAnchor(go, page, id) {
+  go(page);
+  let n = 0;
+  const t = setInterval(() => {
+    const el = document.getElementById(id);
+    if (el) { clearInterval(t); setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 120); }
+    else if (++n > 25) clearInterval(t);
+  }, 160);
+}
+function hxOpenCabinet() { window.location.hash = "hesabgiris"; }
+
+const HX_CSS = `
+.hx-wrap{max-width:1200px;margin:0 auto;padding:10px 12px 24px;}
+.ny-on .hx-wrap{padding-top:30px;}
+@media(min-width:800px){.hx-wrap{padding:16px 24px 32px;}}
+.hx-top{display:grid;gap:10px;}
+@media(min-width:900px){.hx-top{grid-template-columns:2fr 1fr;}}
+/* slider */
+.hx-slider{position:relative;border-radius:18px;overflow:hidden;background:#0d0607;border:1px solid rgba(255,255,255,.08);}
+.hx-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.hx-track::-webkit-scrollbar{display:none;}
+.hx-slide{position:relative;flex:0 0 100%;scroll-snap-align:start;height:158px;display:flex;align-items:stretch;gap:10px;padding:14px 14px 14px 16px;
+  cursor:pointer;color:#fff;overflow:hidden;text-align:left;border:0;font:inherit;
+  background:radial-gradient(120% 140% at 92% 18%, var(--acs), transparent 58%),linear-gradient(135deg,#1c0a0d,#0b0506 70%);}
+@media(min-width:800px){.hx-slide{height:232px;padding:26px 28px;}}
+.hx-slide-l{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+.hx-kick{font-size:10.5px;font-weight:800;letter-spacing:1.2px;padding:4px 9px;border-radius:999px;background:var(--acs);color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.hx-st{margin:7px 0 2px;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:clamp(18px,4.8vw,32px);line-height:1.08;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.hx-ss{font-size:12px;color:rgba(255,255,255,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+@media(min-width:800px){.hx-ss{font-size:14px;}}
+.hx-sb{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.hx-sp{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:19px;color:#ffd66e;}
+.hx-sp small{font-size:11px;color:rgba(255,255,255,.7);font-weight:600;margin-left:2px;}
+.hx-sp s{font-size:12px;color:rgba(255,255,255,.5);font-weight:600;margin-right:6px;}
+@media(min-width:800px){.hx-sp{font-size:26px;}}
+.hx-cta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;padding:7px 11px;border-radius:10px;background:#fff;color:#111;}
+.hx-slide-r{flex:0 0 32%;max-width:150px;display:flex;align-items:center;justify-content:center;position:relative;}
+@media(min-width:800px){.hx-slide-r{max-width:220px;}}
+.hx-simg{width:100%;aspect-ratio:1/1;border-radius:16px;background-size:cover;background-position:center;transform:rotate(-6deg);
+  box-shadow:0 14px 30px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12);}
+.hx-simg-ph{display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:30px;color:#fff;}
+.hx-sic{width:74px;height:74px;border-radius:22px;display:flex;align-items:center;justify-content:center;color:#fff;background:var(--acs);
+  box-shadow:0 0 40px var(--acs);transform:rotate(-6deg);}
+@media(min-width:800px){.hx-sic{width:110px;height:110px;border-radius:30px;}}
+.hx-dots{position:absolute;left:16px;bottom:8px;display:flex;gap:5px;pointer-events:none;}
+.hx-dots i{width:6px;height:6px;border-radius:9px;background:rgba(255,255,255,.35);transition:all .3s;}
+.hx-dots i.on{width:18px;background:#fff;}
+.hx-count{position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);padding:3px 8px;border-radius:999px;pointer-events:none;}
+/* tiles */
+.hx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(min-width:900px){.hx-tiles{grid-template-columns:1fr;}}
+.hx-tile{position:relative;overflow:hidden;border-radius:16px;padding:11px 12px;min-height:84px;text-align:left;cursor:pointer;color:var(--text);
+  background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;gap:3px;font:inherit;}
+.hx-tile-k{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.hx-tile-k::before{content:"";width:3px;height:11px;border-radius:2px;background:#f5b301;}
+.hx-tile-t{font-weight:800;font-size:13.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;position:relative;z-index:1;}
+.hx-tile-p{margin-top:auto;display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+.hx-tile-p b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
+.hx-tile-p em{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;background:#e1122a;padding:2px 6px;border-radius:999px;}
+.hx-tile-bg{position:absolute;right:-10px;top:0;bottom:0;width:55%;background-size:cover;background-position:center;opacity:.28;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 60%);mask-image:linear-gradient(90deg,transparent,#000 60%);}
+.hx-tile-go{position:absolute;right:9px;bottom:9px;width:26px;height:26px;border-radius:50%;border:1.5px solid #f5b301;color:#f5b301;display:flex;align-items:center;justify-content:center;z-index:1;}
+@media(min-width:900px){.hx-tile{min-height:111px;padding:14px 16px;}.hx-tile-t{font-size:15px;}}
+/* sections */
+.hx-sec{margin-top:18px;}
+.hx-sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;}
+.hx-sec-h h3{margin:0;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:17px;display:flex;align-items:center;gap:7px;color:var(--text);}
+.hx-sec-h h3 svg{color:var(--gold);}
+@media(min-width:800px){.hx-sec-h h3{font-size:21px;}.hx-sec{margin-top:26px;}}
+.hx-more{display:inline-flex;align-items:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--gold);background:none;border:0;cursor:pointer;padding:4px 0;white-space:nowrap;}
+.hx-arrows{display:none;gap:6px;}
+@media(min-width:800px){.hx-arrows{display:flex;}}
+.hx-arrows button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.hx-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(146px,42%);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;
+  scrollbar-width:none;margin:0 -12px;padding:2px 12px 4px;scroll-padding:12px;-webkit-overflow-scrolling:touch;}
+.hx-row::-webkit-scrollbar{display:none;}
+.hx-row > *{scroll-snap-align:start;}
+@media(min-width:800px){.hx-row{grid-auto-columns:200px;margin:0;padding:2px 0 4px;}}
+/* card */
+.hx-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0;
+  transition:transform .18s ease,border-color .18s ease;}
+.hx-card:hover{transform:translateY(-2px);border-color:rgba(255,59,78,.45);}
+.hx-cimg{position:relative;display:block;width:100%;aspect-ratio:4/3;border:0;padding:0;cursor:pointer;background-color:#140708;background-size:cover;background-position:center;}
+.hx-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:26px;color:#fff;letter-spacing:1px;}
+.hx-ph img{position:absolute;right:8px;bottom:8px;width:18px;height:18px;opacity:.85;}
+.hx-badge{position:absolute;top:7px;left:7px;background:#e1122a;color:#fff;font-weight:800;font-size:11px;padding:3px 7px;border-radius:999px;box-shadow:0 4px 10px rgba(225,18,42,.45);}
+.hx-out{position:absolute;inset:auto 0 0 0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px;}
+.hx-cb{padding:8px 9px 9px;display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.hx-cn{font-weight:700;font-size:13px;line-height:1.25;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px;cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit;}
+.hx-cp{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:14px;}
+.hx-cf{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto;padding-top:5px;}
+.hx-pr{min-width:0;line-height:1.1;}
+.hx-pr s{display:block;font-size:10.5px;color:var(--muted);}
+.hx-pr b{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:15.5px;color:var(--text);}
+.hx-pr b.d{color:var(--hxy);}
+.hx-pr small{font-size:10px;color:var(--muted);margin-left:2px;}
+.hx-add{flex-shrink:0;width:36px;height:34px;border-radius:10px;border:0;background:var(--gold);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 6px 14px -6px rgba(225,18,42,.7);transition:transform .15s;}
+.hx-add:active{transform:scale(.92);}
+.hx-add.ok{background:#16a34a;}
+.hx-add:disabled{opacity:.4;cursor:not-allowed;}
+/* categories */
+.hx-cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+@media(min-width:640px){.hx-cats{grid-template-columns:repeat(4,1fr);}}
+@media(min-width:900px){.hx-cats{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;}}
+.hx-cat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:84px;padding:9px 6px;border-radius:14px;cursor:pointer;
+  color:var(--text);font:inherit;text-align:center;border:1px solid var(--ccb);background:linear-gradient(160deg,var(--cca),transparent 75%),var(--surface);transition:transform .15s;}
+.hx-cat:active{transform:scale(.96);}
+.hx-cat-ic{color:var(--cc);display:flex;}
+.hx-cat-lb{font-weight:700;font-size:12px;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.hx-cat-n{font-size:10px;color:var(--muted);}
+.hx-cat.all{--cc:var(--gold);--cca:rgba(255,59,78,.16);--ccb:rgba(255,59,78,.45);}
+/* promo strip */
+.hx-fun{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.hx-fun button{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;text-align:left;font-family:inherit;}
+.hx-fun i{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;}
+.hx-fun b{display:block;font-size:13px;}
+.hx-fun small{font-size:11px;color:var(--muted);}
+@media(min-width:800px){.hx-fun{display:none;}}
+.hx-runner{display:flex;align-items:center;gap:12px;margin-top:18px;padding:12px 14px;border-radius:16px;text-decoration:none;color:#fff;
+  background:linear-gradient(135deg,#1a0033,#2a0050 55%,#120028);border:1px solid rgba(176,38,255,.5);}
+.hx-runner b{display:block;font-family:'Space Grotesk',sans-serif;font-size:15px;background:linear-gradient(90deg,#00e5ff,#b026ff,#ff2ea6);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hx-runner span{font-size:12px;color:#c9b8ff;}
+.hx-runner em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;padding:8px 12px;border-radius:10px;background:linear-gradient(135deg,#b026ff,#ff2ea6);white-space:nowrap;}
+.hx-trust{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px;}
+@media(min-width:800px){.hx-trust{grid-template-columns:repeat(4,1fr);}}
+.hx-trust div{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:13px;background:var(--surface);border:1px solid var(--line);font-size:12px;font-weight:600;line-height:1.25;}
+.hx-trust svg{color:var(--gold);flex-shrink:0;}
+.hx-slogan{margin-top:16px;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:11.5px;letter-spacing:1px;line-height:1.4;
+  background:linear-gradient(90deg,#ff3b4e,#f5b301,#ff3b4e);-webkit-background-clip:text;background-clip:text;color:transparent;}
+/* list page */
+.hx-lp-h{display:flex;align-items:center;gap:10px;margin:4px 0 10px;}
+.hx-back{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.hx-lp-h h1{margin:0;font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:800;line-height:1.15;}
+.hx-lp-h small{display:block;font-size:12px;color:var(--muted);font-weight:500;font-family:'Inter',sans-serif;}
+.hx-chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -12px 10px;padding:0 12px;}
+.hx-chips::-webkit-scrollbar{display:none;}
+@media(min-width:800px){.hx-chips{margin:0 0 12px;padding:0;flex-wrap:wrap;}}
+.hx-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.hx-chip.on{background:var(--gold);border-color:var(--gold);color:#fff;}
+.hx-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;}
+.hx-tools select{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13px;font-family:inherit;}
+.hx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+@media(min-width:600px){.hx-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(min-width:900px){.hx-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;}}
+@media(min-width:1150px){.hx-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+.hx-empty{padding:22px 16px;border-radius:16px;background:var(--surface);border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:14px;line-height:1.55;}
+.hx-empty a,.hx-empty button{display:inline-flex;margin:12px 6px 0;padding:10px 14px;border-radius:11px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;border:0;font-family:inherit;}
+.hx-empty a{background:#25d366;color:#fff;}
+.hx-empty button{background:var(--surface2);color:var(--text);}
+/* search */
+.hx-search{position:relative;flex:1 1 100%;order:20;}
+.hx-search-box{display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:13px;background:var(--surface);border:1px solid var(--line);color:var(--muted);transition:border-color .2s;}
+.hx-search-box:focus-within{border-color:var(--gold);}
+.hx-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font-size:16px;font-family:'Inter',sans-serif;}
+.hx-search-box input::placeholder{color:var(--muted);}
+.hx-search-x{border:0;background:none;color:var(--muted);cursor:pointer;display:flex;padding:4px;}
+.hx-sd{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:90;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 40px -12px rgba(0,0,0,.55);max-height:60vh;overflow-y:auto;}
+.hx-sr{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;background:none;color:var(--text);text-align:left;cursor:pointer;font-family:inherit;border-bottom:1px solid var(--line);}
+.hx-sr:hover{background:var(--surface);}
+.hx-sr i{width:40px;height:40px;border-radius:9px;background-size:cover;background-position:center;background-color:var(--surface2);flex-shrink:0;}
+.hx-sr span{flex:1;min-width:0;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hx-sr span small{display:block;font-size:11.5px;color:var(--muted);font-weight:500;}
+.hx-sr b{font-family:'Space Grotesk',sans-serif;font-size:14px;color:var(--gold);white-space:nowrap;}
+.hx-sall{display:block;width:100%;padding:11px;border:0;background:var(--surface);color:var(--gold);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;}
+.hx-snone{padding:14px;font-size:13px;color:var(--muted);text-align:center;}
+/* bottom nav */
+.hx-bnav{display:none;}
+@media(max-width:799px){
+  .hx-bnav{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:150;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);
+    box-shadow:0 -10px 30px -14px rgba(0,0,0,.6);}
+  .hx-bnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);
+    font-family:'Inter',sans-serif;font-size:10px;font-weight:600;cursor:pointer;padding:3px 0;-webkit-tap-highlight-color:transparent;}
+  .hx-bnav button.on{color:var(--gold);}
+  .hx-bnav button.on::before{content:"";position:absolute;top:-7px;width:22px;height:3px;border-radius:3px;background:var(--gold);}
+  .hx-bnav em{position:absolute;top:-3px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:9px;background:var(--gold);color:#fff;
+    font-style:normal;font-size:9.5px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  .ab-root.hx-on{padding-bottom:calc(64px + env(safe-area-inset-bottom));}
+  .ab-root.hx-on .ab-livechat-btn{width:48px;height:48px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
+  .ab-root.hx-on .ny-music{width:46px;height:46px;right:13px;bottom:calc(132px + env(safe-area-inset-bottom)) !important;}
+  .ab-root.hx-on .ab-wheel-fab,.ab-root.hx-on .ab-game-fab{display:none !important;}
+  .ab-root.hx-on .ab-online-counter{left:10px;transform:none;padding:5px 10px;font-size:11px;bottom:calc(76px + env(safe-area-inset-bottom)) !important;}
+  .ab-root.hx-on .ab-fake-purchase{left:10px;right:70px;max-width:280px;padding:8px 12px;gap:8px;border-radius:12px;bottom:calc(112px + env(safe-area-inset-bottom)) !important;}
+  .ab-root.hx-on .ab-fake-purchase-name{font-size:12px;}
+  .ab-root.hx-on .ab-fake-purchase-detail{font-size:11px;}
+}
+.ab-root{--hxy:#b7791f;}
+.ab-root.dark{--hxy:#ffd66e;}
+`;
+
+const HX_PH = ["#e50914", "#7c3aed", "#0ea5e9", "#16a34a", "#f59e0b", "#db2777", "#2563eb", "#ea580c"];
+function hxPh(name) {
+  let h = 0; const s = String(name || "S");
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  const c = HX_PH[h % HX_PH.length];
+  const ini = s.replace(/[^A-Za-z0-9ƏÖÜĞIŞÇəöüğışç ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "S";
+  return { bg: `linear-gradient(135deg, ${c}, #140708 85%)`, ini };
+}
+
+function HxCard({ p, go, onAdd, session }) {
+  const [ok, setOk] = useState(false);
+  const old = hxOld(p);
+  const d = Number(p.discount_percent) || 0;
+  const showStock = !p.has_duration_options && p.stock !== null && p.stock !== undefined;
+  const out = showStock && Number(p.stock) <= 0;
+  const ph = p.image_url ? null : hxPh(p.name);
+  const open = () => go && go("mehsul-" + p.id);
+  const add = (e) => {
+    e.stopPropagation();
+    if (out) return;
+    if (p.has_duration_options) { open(); return; }
+    onAdd && onAdd(p);
+    if (session) { setOk(true); setTimeout(() => setOk(false), 1300); }
+  };
+  return (
+    <div className="hx-card">
+      <button className="hx-cimg" onClick={open} aria-label={p.name}
+        style={p.image_url ? { backgroundImage: `url(${p.image_url})` } : { background: ph.bg }}>
+        {!p.image_url && <span className="hx-ph">{ph.ini}<img src="/skyflix-icon.png" alt="" /></span>}
+        {d > 0 && <span className="hx-badge">-{d}%</span>}
+        {out && <span className="hx-out">Stokda yoxdur</span>}
+      </button>
+      <div className="hx-cb">
+        <button className="hx-cn" onClick={open}>{p.name}</button>
+        <div className="hx-cp">{p.plan || "\u00a0"}</div>
+        <div className="hx-cf">
+          <div className="hx-pr">
+            {old && <s>{old} ₼</s>}
+            <b className={old ? "d" : ""}>{p.price} ₼</b>
+            {p.show_period !== false && p.period && <small>/{String(p.period).toLowerCase()}</small>}
+          </div>
+          <button className={"hx-add" + (ok ? " ok" : "")} onClick={add} disabled={out}
+            aria-label={p.has_duration_options ? "Seçim et" : "Səbətə əlavə et"} title={p.has_duration_options ? "Müddəti seç" : "Səbətə əlavə et"}>
+            {ok ? <CheckCircle2 size={17} /> : p.has_duration_options ? <ChevronRight size={18} /> : <ShoppingCart size={17} />}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HxRow({ title, icon: Icon, items, moreKey, go, onAdd, session }) {
+  const ref = useRef(null);
+  if (!items || items.length < 2) return null;
+  const by = (dir) => { const el = ref.current; if (el) el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: "smooth" }); };
+  return (
+    <section className="hx-sec">
+      <div className="hx-sec-h">
+        <h3>{Icon && <Icon size={18} />}{title}</h3>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div className="hx-arrows">
+            <button onClick={() => by(-1)} aria-label="Geri"><ChevronLeft size={16} /></button>
+            <button onClick={() => by(1)} aria-label="İrəli"><ChevronRight size={16} /></button>
+          </div>
+          {moreKey && <button className="hx-more" onClick={() => go("kat-" + moreKey)}>Hamısı <ChevronRight size={14} /></button>}
+        </div>
+      </div>
+      <div className="hx-row" ref={ref}>
+        {items.map((p) => <HxCard key={p.id} p={p} go={go} onAdd={onAdd} session={session} />)}
+      </div>
+    </section>
+  );
+}
+
+function HxCatGrid({ products, dbCats, go, limit }) {
+  const cats = hxAllCats(dbCats).map((c) => ({ ...c, n: (products || []).filter((p) => hxMatch(p, c)).length }));
+  const sorted = [...cats.filter((c) => c.n > 0), ...cats.filter((c) => c.n === 0)];
+  const shown = limit && sorted.length > limit ? sorted.slice(0, limit) : sorted;
+  return (
+    <div className="hx-cats">
+      {shown.map((c) => {
+        const Icon = c.icon || LayoutGrid;
+        return (
+          <button key={c.key} className="hx-cat" onClick={() => go("kat-" + c.key)}
+            style={{ "--cc": c.c, "--cca": c.c + "29", "--ccb": c.c + "4d" }}>
+            <span className="hx-cat-ic"><Icon size={21} strokeWidth={2} /></span>
+            <span className="hx-cat-lb">{c.label}</span>
+            <span className="hx-cat-n">{c.n ? c.n + " məhsul" : "Tezliklə"}</span>
+          </button>
+        );
+      })}
+      {limit && sorted.length > limit && (
+        <button className="hx-cat all" onClick={() => go("kateqoriyalar")}>
+          <span className="hx-cat-ic"><LayoutGrid size={21} /></span>
+          <span className="hx-cat-lb">Hamısı</span>
+          <span className="hx-cat-n">{sorted.length} kateqoriya</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+function HxPromoSlider({ products, go }) {
+  const P = products || [];
+  const minOf = (arr) => { const v = arr.map((p) => Number(p.price)).filter((x) => isFinite(x) && x > 0); return v.length ? Math.min(...v) : null; };
+  const slides = [];
+  [...P].filter((p) => Number(p.discount_percent) > 0).sort((a, b) => Number(b.discount_percent) - Number(a.discount_percent)).slice(0, 3)
+    .forEach((p, i) => slides.push({ k: "-" + p.discount_percent + "% ENDİRİM", t: p.name, s: p.plan || "Rəsmi qiymətdən ucuz", price: p.price, old: hxOld(p), cta: "İndi al",
+      img: p.image_url, ac: ["#ff3b4e", "#f5b301", "#a855f7"][i % 3], go: () => go("mehsul-" + p.id) }));
+  const camp = [
+    { key: "netflix", k: "🎬 FİLM VƏ SERİALLAR", t: "Netflix Premium", s: "4K UHD · rəsmi hesablar · sürətli təhvil", ac: "#e50914", icon: Tv },
+    { key: "ai", k: "🤖 SÜNİ İNTELLEKT", t: "ChatGPT, Gemini və daha çox", s: "Ən güclü AI alətləri bir yerdə", ac: "#a855f7", icon: Bot },
+    { key: "gaming", k: "🎮 OYUN DÜNYASI", t: "PlayStation, Xbox, oyun valyutaları", s: "Abunəliklər, oyunlar, UC və daha çox", ac: "#2563eb", icon: Gamepad2 },
+    { key: "spotify", k: "🎧 MUSİQİ", t: "Spotify Premium", s: "Reklamsız musiqi, oflayn dinləmə", ac: "#1DB954", icon: Music2 },
+  ];
+  camp.forEach((c) => {
+    const items = c.key === "gaming" ? hxListFor("gaming", P) : P.filter((p) => hxMatch(p, HX_CAT_BY[c.key]));
+    if (items.length) slides.push({ k: c.k, t: c.t, s: c.s, price: minOf(items), from: true, cta: "Bax", icon: c.icon, ac: c.ac, go: () => go("kat-" + c.key) });
+  });
+  if (!slides.length) slides.push({ k: "📺 ABUNƏLİK KABİNETİ", t: "Hesabınızı özünüz idarə edin", s: "Nömrə + PIN ilə giriş", cta: "Daxil ol", icon: KeyRound, ac: "#10b981", go: hxOpenCabinet });
+  const n = slides.length;
+  const [idx, setIdx] = useState(0);
+  const track = useRef(null);
+  const pausedUntil = useRef(0);
+  useEffect(() => {
+    if (n < 2) return;
+    const t = setInterval(() => {
+      if (Date.now() < pausedUntil.current || document.hidden) return;
+      const el = track.current; if (!el) return;
+      const next = (Math.round(el.scrollLeft / Math.max(1, el.clientWidth)) + 1) % n;
+      el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" });
+    }, 4800);
+    return () => clearInterval(t);
+  }, [n]);
+  const onScroll = () => { const el = track.current; if (el) setIdx(Math.min(n - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)))); };
+  const hold = () => { pausedUntil.current = Date.now() + 9000; };
+  return (
+    <div className="hx-slider">
+      <div className="hx-track" ref={track} onScroll={onScroll} onPointerDown={hold} onTouchStart={hold}>
+        {slides.map((s, i) => {
+          const Icon = s.icon;
+          return (
+            <button key={i} className="hx-slide" onClick={s.go} style={{ "--ac": s.ac, "--acs": s.ac + "73" }}>
+              <div className="hx-slide-l">
+                <span className="hx-kick">{s.k}</span>
+                <div className="hx-st">{s.t}</div>
+                <div className="hx-ss">{s.s}</div>
+                <div className="hx-sb">
+                  {s.price != null && (
+                    <span className="hx-sp">{s.old && <s>{s.old} ₼</s>}{s.price} ₼{s.from && <small>-dan</small>}</span>
+                  )}
+                  <span className="hx-cta">{s.cta} <ChevronRight size={13} /></span>
+                </div>
+              </div>
+              <div className="hx-slide-r">
+                {s.img ? <div className="hx-simg" style={{ backgroundImage: `url(${s.img})` }} />
+                  : Icon ? <div className="hx-sic"><Icon size={38} /></div>
+                  : <div className="hx-simg hx-simg-ph" style={{ background: hxPh(s.t).bg }}>{hxPh(s.t).ini}</div>}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      {n > 1 && <div className="hx-dots">{slides.map((_, i) => <i key={i} className={i === idx ? "on" : ""} />)}</div>}
+      {n > 1 && <span className="hx-count">{idx + 1}/{n}</span>}
+    </div>
+  );
+}
+
+function HxSearch({ products, go }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    const f = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); };
+    document.addEventListener("pointerdown", f);
+    return () => document.removeEventListener("pointerdown", f);
+  }, []);
+  const qq = hxNorm(q).trim();
+  const res = qq.length >= 1 ? (products || []).filter((p) => hxText(p).includes(qq)).slice(0, 7) : [];
+  const submit = () => { if (!qq) return; const v = q.trim(); setOpen(false); setQ(""); go("axtar-" + encodeURIComponent(v)); };
+  return (
+    <div className="hx-search" ref={box}>
+      <div className="hx-search-box">
+        <Search size={17} />
+        <input value={q} placeholder="Məhsul axtar… (Netflix, ChatGPT, PS5)" enterKeyHint="search" aria-label="Məhsul axtar"
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
+          onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); submit(); } }} />
+        {q && <button className="hx-search-x" onClick={() => { setQ(""); setOpen(false); }} aria-label="Təmizlə"><X size={16} /></button>}
+      </div>
+      {open && qq && (
+        <div className="hx-sd">
+          {res.length === 0 && <div className="hx-snone">"{q}" üzrə məhsul tapılmadı</div>}
+          {res.map((p) => (
+            <button key={p.id} className="hx-sr" onClick={() => { setOpen(false); setQ(""); go("mehsul-" + p.id); }}>
+              <i style={p.image_url ? { backgroundImage: `url(${p.image_url})` } : { background: hxPh(p.name).bg }} />
+              <span>{p.name}<small>{p.plan}</small></span>
+              <b>{p.price} ₼</b>
+            </button>
+          ))}
+          {res.length > 0 && <button className="hx-sall" onClick={submit}>Bütün nəticələr →</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HxBottomNav({ page, go, cartCount }) {
+  const items = [
+    { k: "home", l: "Ana səhifə", i: Home, on: page === "home", f: () => go("home") },
+    { k: "cat", l: "Kateqoriya", i: LayoutGrid, on: page === "kateqoriyalar" || page.startsWith("kat-") || page === "paketler", f: () => go("kateqoriyalar") },
+    { k: "pay", l: "Ödənişlər", i: CreditCard, on: false, f: () => hxGoAnchor(go, "hesab", "hx-acc-pay") },
+    { k: "ord", l: "Sifarişlər", i: Package, on: false, f: () => hxGoAnchor(go, "hesab", "hx-acc-orders") },
+    { k: "cart", l: "Səbət", i: ShoppingCart, on: page === "sebet", f: () => go("sebet"), badge: cartCount },
+    { k: "prof", l: "Profil", i: User, on: page === "hesab", f: () => go("hesab") },
+  ];
+  return (
+    <nav className="hx-bnav" aria-label="Aşağı menyu">
+      {items.map((it) => {
+        const I = it.i;
+        return (
+          <button key={it.k} className={it.on ? "on" : ""} onClick={it.f}>
+            <I size={21} strokeWidth={it.on ? 2.4 : 1.9} />
+            {it.l}
+            {it.badge > 0 && <em>{it.badge}</em>}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+function HxHomePage({ products, categories, go, onAdd, session, favorites, reviews, onWheel, onGame }) {
+  const mobile = useHxMobile();
+  const P = products || [];
+  const L = (k) => hxListFor(k, P, categories, favorites, reviews);
+  const pick = L("sale")[0] || L("week")[0];
+  const S = (k, n = 14) => L(k).slice(0, n);
+  return (
+    <div className="hx-wrap">
+      <style>{HX_CSS}</style>
+      <div className="hx-top">
+        <HxPromoSlider products={P} go={go} />
+        <div className="hx-tiles">
+          <button className="hx-tile" onClick={() => (pick ? go("mehsul-" + pick.id) : go("kat-all"))}>
+            {pick?.image_url && <div className="hx-tile-bg" style={{ backgroundImage: `url(${pick.image_url})` }} />}
+            <span className="hx-tile-k">HƏFTƏNİN SEÇİMİ</span>
+            <span className="hx-tile-t">{pick ? pick.name : "Bütün məhsullar"}</span>
+            {pick && <span className="hx-tile-p"><b>{pick.price} ₼</b>{Number(pick.discount_percent) > 0 && <em>-{pick.discount_percent}%</em>}</span>}
+            <span className="hx-tile-go"><ChevronRight size={15} /></span>
+          </button>
+          <button className="hx-tile" onClick={hxOpenCabinet}>
+            <span className="hx-tile-k">ABUNƏLİK KABİNETİ</span>
+            <span className="hx-tile-t">📺 Otaq, şifrə və bitmə tarixi</span>
+            <span className="hx-tile-p" style={{ fontSize: 11.5, color: "var(--muted)" }}>Nömrə + PIN ilə giriş</span>
+            <span className="hx-tile-go"><ChevronRight size={15} /></span>
+          </button>
+        </div>
+      </div>
+
+      <HxRow title="Ən çox satılanlar" icon={Flame} items={S("best")} moreKey="best" go={go} onAdd={onAdd} session={session} />
+
+      <section className="hx-sec">
+        <div className="hx-sec-h">
+          <h3><LayoutGrid size={18} />Nə axtarırsan?</h3>
+          <button className="hx-more" onClick={() => go("kateqoriyalar")}>Hamısı <ChevronRight size={14} /></button>
+        </div>
+        <HxCatGrid products={P} dbCats={categories} go={go} limit={mobile ? 11 : 0} />
+        <div className="hx-fun">
+          <button onClick={() => onWheel && onWheel()}><i style={{ background: "linear-gradient(135deg,#FFD84D,#ff3b4e)" }}><Gift size={19} /></i><span><b>Bəxtini sına</b><small>Endirim qazan</small></span></button>
+          <button onClick={() => onGame && onGame()}><i style={{ background: "linear-gradient(135deg,#7c3aed,#1D0D0E)" }}><Gamepad2 size={19} /></i><span><b>Oyun oyna</b><small>Rekord qır</small></span></button>
+        </div>
+      </section>
+
+      {NEWYEAR && <NewYearBanner mini />}
+
+      <HxRow title="Həftənin seçimləri" icon={Star} items={S("week", 12)} moreKey="week" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Ən sərfəli təkliflər" icon={Tag} items={S("cheap")} moreKey="cheap" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Yeni gələnlər" icon={Sparkles} items={S("new")} moreKey="new" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Premium hesablar" icon={Crown} items={S("premium")} moreKey="premium" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Netflix paketləri" icon={Tv} items={S("netflix")} moreKey="netflix" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Süni intellekt alətləri" icon={Bot} items={S("ai")} moreKey="ai" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Oyun məhsulları" icon={Gamepad2} items={S("gaming")} moreKey="gaming" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Endirimdə olanlar" icon={Percent} items={S("sale")} moreKey="sale" go={go} onAdd={onAdd} session={session} />
+      <HxRow title="Tövsiyə olunanlar" icon={BadgeCheck} items={S("rec", 12)} moreKey="rec" go={go} onAdd={onAdd} session={session} />
+
+      <a className="hx-runner" href={`${SKY_SITE_URL}/skyflix-runners.html`}>
+        <Gamepad2 size={26} />
+        <div><b>⚡ SKYFLIX RUNNERS</b><span>3 nəfərlik onlayn yarış oyunu</span></div>
+        <em>İndi oyna</em>
+      </a>
+      <div className="hx-trust">
+        <div><BadgeCheck size={18} />Rəsmi və zəmanətli hesablar</div>
+        <div><Zap size={18} />Sürətli təhvil</div>
+        <div><Headset size={18} />7/24 dəstək</div>
+        <div><Star size={18} />Minlərlə məmnun müştəri</div>
+      </div>
+      <div className="hx-slogan">QAFQAZIN ƏN BÖYÜK VƏ ƏN KEYFİYYƏTLİ, GÜVƏNİLİR DİJİTAL MAĞAZASI — SKYFLİX AZƏRBAYCAN</div>
+    </div>
+  );
+}
+
+function HxListPage({ page, products, categories, go, onAdd, session, favorites, reviews, settings }) {
+  const isSearch = page.startsWith("axtar-");
+  let raw = page.replace(/^(kat|axtar)-/, "");
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  const [sort, setSort] = useState("pop");
+  const cats = hxAllCats(categories);
+  let title, Icon, items;
+  if (isSearch) {
+    const qq = hxNorm(raw).trim();
+    title = `"${raw}" üzrə nəticələr`; Icon = Search;
+    items = (products || []).filter((p) => hxText(p).includes(qq));
+  } else if (HX_SPECIAL[raw]) {
+    title = HX_SPECIAL[raw].title; Icon = HX_SPECIAL[raw].icon;
+    items = hxListFor(raw, products, categories, favorites, reviews);
+  } else {
+    const c = cats.find((x) => x.key === raw);
+    title = c ? c.label : "Kateqoriya"; Icon = c ? c.icon : LayoutGrid;
+    items = hxListFor(raw, products, categories, favorites, reviews);
+  }
+  const list = [...items];
+  if (sort === "asc") list.sort((a, b) => Number(a.price) - Number(b.price));
+  if (sort === "desc") list.sort((a, b) => Number(b.price) - Number(a.price));
+  if (sort === "disc") list.sort((a, b) => (Number(b.discount_percent) || 0) - (Number(a.discount_percent) || 0));
+  const wa = String(settings?.contact_whatsapp || "517873090").replace(/\D/g, "");
+  const waFull = wa.startsWith("994") ? wa : "994" + wa.replace(/^0/, "");
+  return (
+    <div className="hx-wrap">
+      <style>{HX_CSS}</style>
+      <div className="hx-lp-h">
+        <button className="hx-back" onClick={() => (window.history.length > 1 ? window.history.back() : go("home"))} aria-label="Geri"><ChevronLeft size={18} /></button>
+        <h1>{title}<small>{list.length} məhsul</small></h1>
+      </div>
+      <div className="hx-chips">
+        <button className={"hx-chip" + (raw === "all" && !isSearch ? " on" : "")} onClick={() => go("kat-all")}><LayoutGrid size={14} />Hamısı</button>
+        {cats.map((c) => {
+          const I = c.icon || LayoutGrid;
+          return (
+            <button key={c.key} className={"hx-chip" + (raw === c.key && !isSearch ? " on" : "")} onClick={() => go("kat-" + c.key)}>
+              <I size={14} />{c.label}
+            </button>
+          );
+        })}
+      </div>
+      <div className="hx-tools">
+        <span style={{ fontSize: 12.5, color: "var(--muted)" }}>{Icon && <Icon size={13} style={{ verticalAlign: -2, marginRight: 4 }} />}Sırala</span>
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sırala">
+          <option value="pop">Populyar</option>
+          <option value="asc">Ucuzdan bahaya</option>
+          <option value="desc">Bahadan ucuza</option>
+          <option value="disc">Ən çox endirim</option>
+        </select>
+      </div>
+      {list.length > 0 ? (
+        <div className="hx-grid">
+          {list.map((p) => <HxCard key={p.id} p={p} go={go} onAdd={onAdd} session={session} />)}
+        </div>
+      ) : (
+        <div className="hx-empty">
+          Bu bölmədə hələ məhsul yoxdur. Axtardığınız məhsulu bizə yazın — sizin üçün tapaq!
+          <br />
+          <a href={`https://wa.me/${waFull}?text=${encodeURIComponent("Salam! " + title + " ilə bağlı məhsul axtarıram.")}`} target="_blank" rel="noreferrer">WhatsApp-a yaz</a>
+          <button onClick={() => go("kat-all")}>Bütün məhsullar</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HxCategoriesPage({ products, categories, go }) {
+  return (
+    <div className="hx-wrap">
+      <style>{HX_CSS}</style>
+      <div className="hx-lp-h">
+        <button className="hx-back" onClick={() => go("home")} aria-label="Geri"><ChevronLeft size={18} /></button>
+        <h1>Kateqoriyalar<small>İstədiyin bölməni seç</small></h1>
+      </div>
+      <HxCatGrid products={products} dbCats={categories} go={go} limit={0} />
+      <button className="hx-chip" style={{ marginTop: 14 }} onClick={() => go("kat-all")}><LayoutGrid size={14} />Bütün məhsullara bax</button>
+    </div>
+  );
+}
+
+function HxMyOrders({ userId }) {
+  const [orders, setOrders] = useState(null);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    supabase.from("orders").select("id, items, total, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(30)
+      .then(({ data }) => { if (alive) setOrders(data || []); }, () => { if (alive) setOrders([]); });
+    return () => { alive = false; };
+  }, [userId]);
+  return (
+    <div id="hx-acc-orders" style={{ marginTop: 24, scrollMarginTop: 120 }}>
+      <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 10 }}>Sifarişlərim</div>
+      <button className="ab-btn ab-btn-ghost" style={{ width: "100%", justifyContent: "center", marginBottom: 10 }} onClick={hxOpenCabinet}>
+        📺 Abunəlik kabinetim — otaq, şifrə, bitmə tarixi
+      </button>
+      {orders === null && <div style={{ fontSize: 13, color: "var(--muted)" }}>Yüklənir…</div>}
+      {orders && orders.length === 0 && <div style={{ fontSize: 13, color: "var(--muted)" }}>Hələ sifarişiniz yoxdur.</div>}
+      {(orders || []).map((o) => (
+        <div key={o.id} style={{ padding: "10px 0", borderTop: "1px solid var(--line)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+            <div style={{ fontWeight: 700, fontSize: 13.5 }}>
+              {(o.items || []).map((it) => `${it.name}${it.qty > 1 ? " ×" + it.qty : ""}`).join(", ") || "Sifariş"}
+            </div>
+            <b style={{ whiteSpace: "nowrap", color: "var(--gold)" }}>{Number(o.total || 0).toFixed(2)} ₼</b>
+          </div>
+          <div style={{ fontSize: 12, color: "var(--muted)" }}>{o.created_at ? new Date(o.created_at).toLocaleString() : ""}</div>
+        </div>
+      ))}
     </div>
   );
 }
@@ -2404,7 +3124,7 @@ function CustomerAuthPage({ t, lang, settings, products, favorites, onFav, go })
             <button className="ab-btn ab-btn-gold" style={{ justifyContent: "center" }} onClick={saveProfile}>Profili yadda saxla</button>
           </div>
 
-          <div className="ab-balance-card">
+          <div className="ab-balance-card" id="hx-acc-pay" style={{ scrollMarginTop: 120 }}>
             <div>
               <div className="ab-balance-label">{t("balanceLabel")}</div>
               <div className="ab-balance-amount">{Number(profile?.balance || 0).toFixed(2)} ₼</div>
@@ -2457,6 +3177,8 @@ function CustomerAuthPage({ t, lang, settings, products, favorites, onFav, go })
               })}
             </div>
           )}
+
+          <HxMyOrders userId={u.id} />
 
           {(() => {
             const favProducts = (products || []).filter((p) => (favorites || []).includes(p.id));
@@ -4102,6 +4824,20 @@ const NY_CSS = `
   .ny-card.cmp .ny-share{padding:9px 14px;font-size:13.5px;}
   .ny-card.cmp .ny-baub.r{display:none;}
 }
+.ny-card.ny-mini{width:auto;margin:16px 0 0;border-radius:16px;}
+.hx-wrap .ny-card.ny-mini{margin:18px 0 0;}
+.ab-page > .ny-card.ny-mini,.sa-root .ny-card.ny-mini,.pt-root .ny-card.ny-mini{width:min(1120px,calc(100% - 24px));margin:12px auto;}
+.ny-mini-in{position:relative;display:flex;align-items:center;gap:12px;padding:20px 46px 12px 14px;}
+.ny-mini .ny-y3d{font-size:40px;letter-spacing:-1px;flex-shrink:0;}
+.ny-mini .ny-y3d::before{text-shadow:1px 1px 0 #8a5610,2px 2px 0 #6f4209,3px 3px 0 #553205,4px 5px 9px rgba(0,0,0,.6);}
+.ny-mini-tx{min-width:0;flex:1;}
+.ny-mini-tt{font-weight:800;font-size:15.5px;color:#fff;line-height:1.2;}
+.ny-mini-cd{margin-top:3px;font-size:12px;color:#c9c2dc;font-variant-numeric:tabular-nums;}
+.ny-mini-cd b{color:#ffe08a;}
+.ny-mini-sh{flex-shrink:0;padding:8px 11px;border-radius:11px;font-weight:800;font-size:12.5px;color:#1a1204;text-decoration:none;
+  background:linear-gradient(135deg,#ffe28c,#e8ad35);white-space:nowrap;}
+.ny-mini .ny-x{top:8px;right:8px;width:28px;height:28px;font-size:16px;}
+@media (max-width:480px){.ny-mini-cd .lbl{display:none;}.ny-mini-sh span{display:none;}.ny-mini .ny-y3d{font-size:34px;}.ny-mini-tt{font-size:14px;}}
 @media (prefers-reduced-motion: reduce){
   .ny-y3d,.ny-aur,.ny-baub,.ny-bulb,.ny-y3d .f{animation:none !important;}
 }
@@ -4221,14 +4957,14 @@ function NewYearFX({ soft = false }) {
           const k = 1 - p.life / p.max;
           if (k <= 0) { parts.splice(i, 1); continue; }
           if (p.flash) {
-            ctx.globalAlpha = k * 0.6; const s = 190 * (1 - k * 0.45);
+            ctx.globalAlpha = k * (soft ? 0.3 : 0.6); const s = 190 * (1 - k * 0.45);
             ctx.drawImage(glow(p.c), p.x - s / 2, p.y - s / 2, s, s); continue;
           }
           p.vx *= 0.982; p.vy = p.vy * 0.982 + 75 * dt;
           p.x += p.vx * dt; p.y += p.vy * dt;
           p.h.push(p.x, p.y); if (p.h.length > 16) p.h.splice(0, 2);
           const flick = p.gl && k < 0.6 ? (Math.random() < 0.5 ? 1 : 0.2) : 1;
-          ctx.globalAlpha = Math.min(1, k * 1.3) * flick;
+          ctx.globalAlpha = Math.min(1, k * 1.3) * flick * (soft ? 0.5 : 1);
           ctx.strokeStyle = p.c; ctx.lineWidth = p.w;
           ctx.beginPath(); ctx.moveTo(p.h[0], p.h[1]); for (let j = 2; j < p.h.length; j += 2) ctx.lineTo(p.h[j], p.h[j + 1]); ctx.stroke();
           const s = 6 + 10 * k; ctx.drawImage(glow(p.c), p.x - s / 2, p.y - s / 2, s, s);
@@ -4318,7 +5054,7 @@ function NewYearMusic() {
   );
 }
 
-function NewYearBanner({ name, compact = false }) {
+function NewYearBanner({ name, compact = false, mini = false }) {
   const [closed, setClosed] = useState(() => { try { return sessionStorage.getItem("ny-banner-closed") === "1"; } catch (e) { return false; } });
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -4329,6 +5065,30 @@ function NewYearBanner({ name, compact = false }) {
   const clean = String(name || "").trim();
   const shareText = "🎄 Yeni iliniz mübarək! 2027-ci il sizə sevinc, can sağlığı və uğur gətirsin! ✨\n\nSkyFlix Azerbaycan — https://skyflixazerbaycan.com";
   const close = () => { try { sessionStorage.setItem("ny-banner-closed", "1"); } catch (e) {} setClosed(true); };
+  if (mini) {
+    const first = clean.split(/\s+/)[0];
+    return (
+      <section className="ny-card ny-mini" aria-label="Yeni il təbriki">
+        <div className="ny-aur" /><div className="ny-stars" />
+        <svg className="ny-snowcap" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0 H1200 V8 C1150 16 1100 8 1050 13 C1000 18 950 8 900 12 C850 18 800 9 750 13 C700 17 650 8 600 12 C550 18 500 9 450 13 C400 17 350 8 300 12 C250 18 200 9 150 13 C100 17 50 9 0 12 Z" fill="#fbfdff" />
+        </svg>
+        <button className="ny-x" onClick={close} aria-label="Bağla">×</button>
+        <div className="ny-mini-in">
+          <div className="ny-y3d" data-t="2027"><span className="f">2027</span></div>
+          <div className="ny-mini-tx">
+            <div className="ny-mini-tt">{first ? first + ", " : ""}Yeni iliniz mübarək! 🎄</div>
+            {left > 0 ? (
+              <div className="ny-mini-cd"><span className="lbl">Yeni ilə: </span><b>{dd}</b> gün <b>{pad(hh)}</b>:<b>{pad(mm)}</b>:<b>{pad(ss)}</b></div>
+            ) : (
+              <div className="ny-mini-cd"><b>🎆 2027 gəldi!</b></div>
+            )}
+          </div>
+          <a className="ny-mini-sh" href={"https://wa.me/?text=" + encodeURIComponent(shareText)} target="_blank" rel="noreferrer" aria-label="Dostunu təbrik et">🎁<span> Təbrik et</span></a>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className={"ny-card" + (compact ? " cmp" : "")} aria-label="Yeni il təbriki">
       <div className="ny-aur" /><div className="ny-stars" />
@@ -5019,7 +5779,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
 
       <HwBanner />
       <VictoryBanner />
-      {NEWYEAR && <NewYearBanner compact name={result?.name} />}
+      {NEWYEAR && <NewYearBanner mini name={result?.name} />}
 
       <div className="sa-card" key={result ? result.status : "form"}>
         {(result?.status === "ok" || result?.status === "expired") && (
@@ -9251,14 +10011,14 @@ function MainApp() {
 
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem("skyflix_theme") || "light";
+      return localStorage.getItem("skyflix_theme_v2") || "dark";
     } catch {
-      return "light";
+      return "dark";
     }
   });
   useEffect(() => {
     try {
-      localStorage.setItem("skyflix_theme", theme);
+      localStorage.setItem("skyflix_theme_v2", theme);
     } catch {}
   }, [theme]);
 
@@ -9330,10 +10090,10 @@ function MainApp() {
   };
 
   return (
-    <div className={`ab-root ${theme === "dark" ? "dark" : ""}${HALLOWEEN ? " hw-on" : ""}${VICTORY ? " vc-on" : ""}${NEWYEAR ? " ny-on" : ""}`}>
+    <div className={`ab-root ${theme === "dark" ? "dark" : ""}${HALLOWEEN ? " hw-on" : ""}${VICTORY ? " vc-on" : ""}${NEWYEAR ? " ny-on" : ""} hx-on`}>
       {HALLOWEEN && <HalloweenFX noDemon />}
       {VICTORY && <VictoryFX />}
-      {NEWYEAR && <NewYearFX />}
+      {NEWYEAR && <NewYearFX soft />}
       <HwBanner />
       <VictoryBanner />
       {VICTORY ? <VictoryMusic /> : NEWYEAR ? <NewYearMusic /> : <VideoWidget videoIds={SITE_PLAYLIST} />}
@@ -9445,7 +10205,7 @@ function MainApp() {
 
         .ab-nav{
           position:sticky; top:0; z-index:40;
-          display:flex; align-items:center; justify-content:space-between;
+          display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; row-gap:8px;
           padding:20px 6vw;
           transition:background .3s ease, border-color .3s ease, backdrop-filter .3s ease, box-shadow .3s ease, padding .3s ease;
           border-bottom:1px solid transparent;
@@ -9505,7 +10265,7 @@ function MainApp() {
         .ab-mm-btn.primary small{ color:rgba(255,255,255,.88); }
         @media(max-width:799px){
           .ab-nav, .ab-nav.solid{ padding:10px 4vw; gap:8px; }
-          .ab-brand{ font-size:16px; gap:8px; min-width:0; flex-shrink:1; }
+          .ab-brand{ font-size:16px; gap:8px; min-width:0; flex:1 1 0; }
           .ab-brand-text{ min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
           .ab-brand-mark{ width:28px; height:28px; }
           .ab-navright{ gap:6px; flex-shrink:0; }
@@ -9516,6 +10276,7 @@ function MainApp() {
           .ab-navbalance-plus{ display:none !important; }
         }
         @media(max-width:430px){
+          .ab-brand-text{ white-space:normal; font-size:14px; line-height:1.05; }
           .ab-nav.authed .ab-brand-text{ display:none; }
           .ab-navbalance svg{ display:none; }
         }
@@ -10463,6 +11224,7 @@ function MainApp() {
             <Menu size={20} />
           </button>
         </div>
+        <HxSearch products={products} go={navigate} />
         {NEWYEAR && <NyGarland />}
       </nav>
 
@@ -10533,8 +11295,12 @@ function MainApp() {
       )}
 
       <main className="ab-page" key={page}>
-        {NEWYEAR && (page === "home" || page === "hesab") && <NewYearBanner />}
-        {page === "home" && <HomePage go={go} products={products} onAdd={addToCart} lang={lang} t={t} reviews={reviews} onOpenReviews={setReviewsModalProduct} favorites={favorites} onFav={toggleFavorite} />}
+        {NEWYEAR && page === "hesab" && <NewYearBanner mini />}
+        {page === "home" && <HxHomePage products={products} categories={categories} go={go} onAdd={addToCart} session={session} favorites={favorites} reviews={reviews} onWheel={() => setShowWheel(true)} onGame={() => setShowGame(true)} />}
+        {page === "kateqoriyalar" && <HxCategoriesPage products={products} categories={categories} go={go} />}
+        {(page.startsWith("kat-") || page.startsWith("axtar-")) && (
+          <HxListPage key={page} page={page} products={products} categories={categories} go={go} onAdd={addToCart} session={session} favorites={favorites} reviews={reviews} settings={settings} />
+        )}
         {page === "paketler" && <PaketlerPage products={products} onAdd={addToCart} t={t} reviews={reviews} onOpenReviews={setReviewsModalProduct} categories={categories} go={go} favorites={favorites} onFav={toggleFavorite} />}
         {page.startsWith("mehsul-") && (
           <ProductDetailPage
@@ -10559,6 +11325,7 @@ function MainApp() {
           <SebetPage cart={cart} updateQty={updateQty} removeFromCart={removeFromCart} settings={settings} t={t} products={products} onAdd={addToCart} go={go} />
         )}
       </main>
+      <HxBottomNav page={page} go={navigate} cartCount={cartCount} />
 
       <footer className="ab-footer">
         <button className="ab-brand" style={{ fontSize: 15 }} onClick={() => navigate("home")}>
@@ -11311,7 +12078,7 @@ function PortalPage() {
       </div>
       <HwBanner />
       <VictoryBanner />
-      {NEWYEAR && <NewYearBanner compact />}
+      {NEWYEAR && <NewYearBanner mini />}
       {screen === "auth" && renderAuth()}
       {screen === "auth" && <PortalReels videos={vids} />}
       {screen === "pay" && renderPay()}
