@@ -2154,12 +2154,9 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
               <div className="ep-fee-row ep-fee-total"><span>Kartdan çıxılacaq (cəmi)</span><b>{totalPay.toFixed(2)} ₼</b></div>
             </div>
           )}
-          <div className="ep-online-btns">
+          <div className="ep-online-btns ep-online-btns-single">
             <button className="ep-pay ep-card" disabled={busy} onClick={() => payOnline("card")}>
               <CreditCard size={18} /> {busy ? "Açılır..." : "Kartla ödə"}
-            </button>
-            <button className="ep-pay ep-wallet" disabled={busy} onClick={() => payOnline("wallet")}>
-              Apple Pay · Google Pay
             </button>
           </div>
           <PayBrands />
@@ -2236,6 +2233,7 @@ const EP_CSS = `
   background:linear-gradient(160deg,rgba(225,18,42,.10),transparent 70%),var(--surface);}
 .ep-online-h{font-weight:800;font-size:14px;margin-bottom:10px;}
 .ep-online-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.ep-online-btns-single{grid-template-columns:1fr;}
 .ep-pay{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:13px;border:0;cursor:pointer;
   font-family:'Inter',sans-serif;font-size:15px;font-weight:700;transition:transform .12s;}
 .ep-pay:active{transform:scale(.97);}
