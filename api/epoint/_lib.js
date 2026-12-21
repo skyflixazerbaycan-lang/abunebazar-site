@@ -77,11 +77,14 @@ export async function sbMarkFailed(orderId, raw) {
 // Daxil olmuş müştərini Supabase tokeni ilə yoxla
 export async function getUser(req) {
   const token = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-  if (!token) return null;
-  const r = await fetch(`${SUPA_URL}/auth/v1/user`, { headers: { apikey: SERVICE, Authorization: "Bearer " + token } });
-  if (!r.ok) return null;
+  if (!token || token === "undefined" || token === "null") { console.error("getUser: token yoxdur/yanlisdir, len=", token.length, "val=", token.slice(0,8)); return null; }
+  let r;
+  try { r = await fetch(`${SUPA_URL}/auth/v1/user`, { headers: { apikey: SERVICE, Authorization: "Bearer " + token } }); }
+  catch (e) { console.error("getUser: fetch xeta", String(e)); return null; }
+  if (!r.ok) { const t = await r.text().catch(()=> ""); console.error("getUser: supabase", r.status, "tokenLen=", token.length, "body=", t.slice(0,200)); return null; }
   const u = await r.json();
-  return u && u.id ? u : null;
+  if (!(u && u.id)) { console.error("getUser: user id yoxdur", JSON.stringify(u).slice(0,200)); return null; }
+  return u;
 }
 export function readBody(req) {
   let b = req.body;
