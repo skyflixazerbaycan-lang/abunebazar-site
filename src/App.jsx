@@ -5451,6 +5451,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   const dlvParams = (() => {
     try { const q = new URLSearchParams(window.location.search); return { nf: q.get("nf") || "", pin: q.get("pin") || "" }; } catch { return { nf: "", pin: "" }; }
   })();
+  const renewReturn = (() => { try { return new URLSearchParams(window.location.search).get("renew") || ""; } catch { return ""; } })();
   const [phone, setPhone] = useState(saved?.phone || embedPhone || dlvParams.nf || "");
   const [pin, setPin] = useState(saved?.pin || embedPin || dlvParams.pin || "");
   const [result, setResult] = useState(null);
@@ -5482,6 +5483,14 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
   const [renewBusy, setRenewBusy] = useState(false);
   const [receiptName, setReceiptName] = useState("");
   const receiptFileRef = useRef(null);
+  const [renewOnlineBusy, setRenewOnlineBusy] = useState(false);
+  const [epCfg, setEpCfg] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/epoint/config", { cache: "no-store" }).then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((j) => { if (alive) setEpCfg(j || { enabled: false }); }).catch(() => { if (alive) setEpCfg({ enabled: false }); });
+    return () => { alive = false; };
+  }, []);
   const [reviewHidden, setReviewHidden] = useState(() => {
     try { return sessionStorage.getItem("skyreview_" + slug) === "1"; } catch { return false; }
   });
@@ -5687,6 +5696,25 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     receiptFileRef.current = f || null;
     setReceiptName(f ? f.name : "");
   }
+  async function payRenewOnline() {
+    if (!renewPlan || renewOnlineBusy) return;
+    setError("");
+    setRenewOnlineBusy(true);
+    try {
+      const gifts = giftFor(renewPlan.months, renewPath);
+      const r = await fetch("/api/epoint/renew-create", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: resolvedSlug || slug, phone: skyNormPhone(phone), months: renewPlan.months, gifts }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.url) throw new Error(j.message || "Ödəniş səhifəsi açılmadı. Bir az sonra yenidən cəhd edin.");
+      window.location.href = j.url;
+    } catch (e) {
+      setError(e.message || "Xəta baş verdi.");
+      setRenewOnlineBusy(false);
+    }
+  }
+
   async function submitRenewal() {
     if (!renewPlan || renewBusy) return;
     const f = receiptFileRef.current;
@@ -5893,6 +5921,18 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
           background:rgba(245,179,1,0.1);border:1px solid rgba(245,179,1,0.25);border-radius:9px;padding:8px 10px;}
         .sa-rnw-card{background:#150708;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px;margin-bottom:12px;}
         .sa-rnw-card-h{font-weight:700;font-size:14px;color:#fff;margin-bottom:8px;}
+        .sa-rnw-online{background:linear-gradient(160deg,rgba(225,18,42,0.12),transparent 72%),#1D0D0E;border:1px solid rgba(225,18,42,0.4);border-radius:14px;padding:14px;margin-bottom:14px;}
+        .sa-rnw-online-h{font-weight:800;font-size:14px;color:#fff;margin-bottom:10px;}
+        .sa-rnw-fee{background:#150708;border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px 12px;margin-bottom:11px;}
+        .sa-rnw-fee-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#A98D8B;padding:2px 0;}
+        .sa-rnw-fee-row b{color:#F5EBEA;font-weight:700;}
+        .sa-rnw-fee-total{margin-top:4px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.14);font-size:14px;}
+        .sa-rnw-fee-total span{color:#F5EBEA;font-weight:700;}
+        .sa-rnw-fee-total b{color:#FF3B4E;font-size:15px;}
+        .sa-rnw-online-note{font-size:11px;color:#A98D8B;line-height:1.45;margin-top:9px;}
+        .sa-rnw-or{text-align:center;font-size:12px;color:#8a6f6d;margin-top:12px;}
+        .sa-paid-banner{background:rgba(30,160,90,0.14);border:1px solid rgba(40,200,120,0.4);color:#bdf5d4;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-bottom:14px;}
+        .sa-paid-err{background:rgba(225,18,42,0.12);border-color:rgba(255,59,78,0.4);color:#FFB3BA;}
         .sa-rnw-card-row{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:#CBB7B5;}
         .sa-rnw-card-row b{color:#fff;font-family:'JetBrains Mono',monospace;}
         .sa-rnw-copy{margin-top:10px;width:100%;border:1px solid rgba(255,255,255,0.16);background:transparent;color:#F5EBEA;
@@ -5962,6 +6002,12 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
       {NEWYEAR && <NewYearBanner mini name={result?.name} />}
 
       <div className="sa-card" key={result ? result.status : "form"}>
+        {renewReturn === "success" && (
+          <div className="sa-paid-banner">✅ Ödənişiniz alındı! Abunəliyiniz tezliklə yenilənəcək. Nömrə və PIN ilə daxil olub yoxlaya bilərsiniz.</div>
+        )}
+        {renewReturn === "error" && (
+          <div className="sa-paid-banner sa-paid-err">Ödəniş tamamlanmadı. Yenidən cəhd edə bilərsiniz.</div>
+        )}
         {(result?.status === "ok" || result?.status === "expired") && (
           <div className="sa-bell-wrap">
             <button className="sa-bell" onClick={openNotifs} aria-label="Bildirişlər">
@@ -6157,6 +6203,27 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                       <div className="sa-rnw-sum-gift"><Gift size={14} /> {giftFor(renewPlan.months, renewPath)}</div>
                     )}
                   </div>
+                  {epCfg?.enabled && (() => {
+                    const amt = Math.round(parseFloat(renewPlan.amount) * 100) / 100;
+                    const pct = Number.isFinite(epCfg.fee_card) ? epCfg.fee_card : 3;
+                    const fee = Math.round(amt * pct) / 100;
+                    const tot = Math.round((amt + fee) * 100) / 100;
+                    return (
+                      <div className="sa-rnw-online">
+                        <div className="sa-rnw-online-h">â¡ Kartla Ã¶dÉ â ani yenilÉnmÉ</div>
+                        <div className="sa-rnw-fee">
+                          <div className="sa-rnw-fee-row"><span>AbunÉlik</span><b>{amt.toFixed(2)} ₼</b></div>
+                          <div className="sa-rnw-fee-row"><span>Komissiya ({pct}%)</span><b>+{fee.toFixed(2)} ₼</b></div>
+                          <div className="sa-rnw-fee-row sa-rnw-fee-total"><span>Kartdan çıxılacaq</span><b>{tot.toFixed(2)} ₼</b></div>
+                        </div>
+                        <button className="sa-rnw-cta" disabled={renewOnlineBusy} onClick={payRenewOnline}>
+                          <CreditCard size={16} /> {renewOnlineBusy ? "Açılır..." : "Kartla ödə (Visa · Mastercard)"}
+                        </button>
+                        <div className="sa-rnw-online-note">Visa · Mastercard — təhlükəsiz ödəniş Epoint vasitəsilə. Ödənişdən sonra abunəliyiniz avtomatik yenilənəcək.</div>
+                        <div className="sa-rnw-or">— və ya kartdan karta köçürmə —</div>
+                      </div>
+                    );
+                  })()}
                   <div className="sa-rnw-card">
                     <div className="sa-rnw-card-h">Kartdan karta ödəniş</div>
                     <div className="sa-rnw-card-row"><span>Ad</span><b>{PAY_CARD_NAME}</b></div>

@@ -1,5 +1,5 @@
 // Epoint ödəniş nəticəsini bura göndərir (result_url). İmza yoxlanmadan heç nə edilmir.
-import { verify, decode, creditIfPaid, sbMarkFailed, readBody, configured } from "./_lib.js";
+import { verify, decode, creditIfPaid, sbMarkFailed, sbRpc, SUPA_URL, sbHeaders, readBody, configured } from "./_lib.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).send("method");
@@ -11,10 +11,19 @@ export default async function handler(req, res) {
   const orderId = String(d.order_id || "");
   if (!orderId) return res.status(400).send("no order");
   try {
+    const isRenew = orderId.startsWith("RNW");
     if (d.status === "success") {
-      await creditIfPaid(orderId, d);
+      if (isRenew) {
+        await sbRpc("epoint_renew_apply", { p_order_id: orderId, p_amount: Number(d.amount), p_transaction: String(d.transaction || ""), p_card_mask: String(d.card_mask || ""), p_raw: d });
+      } else {
+        await creditIfPaid(orderId, d);
+      }
     } else if (["failed", "error", "server_error"].includes(d.status)) {
-      await sbMarkFailed(orderId, d);
+      if (isRenew) {
+        await fetch(`${SUPA_URL}/rest/v1/renewal_payments?order_id=eq.${encodeURIComponent(orderId)}&status=eq.new`, { method: "PATCH", headers: sbHeaders({ Prefer: "return=minimal" }), body: JSON.stringify({ status: "failed", raw: d }) });
+      } else {
+        await sbMarkFailed(orderId, d);
+      }
     }
   } catch (e) {
     // 500 qaytarırıq ki, Epoint yenidən göndərsin
