@@ -12,7 +12,7 @@ export default async function handler(req, res) {
 
   const body = readBody(req);
   const amount = Math.round(Number(String(body.amount || "").replace(",", ".")) * 100) / 100;
-  if (!(amount >= 1 && amount <= 500)) return res.status(400).json({ error: "amount", message: "Məbləğ 1 ₼ ilə 500 ₼ arasında olmalıdır." });
+  if (!(amount >= 0.01 && amount <= 500)) return res.status(400).json({ error: "amount", message: "Məbləğ 0.01 ₼ ilə 500 ₼ arasında olmalıdır." });
   const method = body.method === "wallet" ? "wallet" : "card";
   const cashback = cashbackFor(amount);
   const orderId = "SKY" + Date.now().toString(36).toUpperCase() + crypto.randomBytes(4).toString("hex").toUpperCase();

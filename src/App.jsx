@@ -2051,7 +2051,7 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
 
   async function payOnline(method) {
     setMsg("");
-    if (amt < 1) return setMsg("Minimum balans artırma 1 ₼-dır.");
+    if (amt < 0.01) return setMsg("Minimum məbləğ 0.01 ₼-dır.");
     if (amt > 500) return setMsg("Bir dəfəyə maksimum 500 ₼ artırmaq olar.");
     setBusy(true);
     try {
@@ -2080,7 +2080,7 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
 
   async function submit() {
     setMsg("");
-    if (amt < 1) return setMsg("Minimum balans artırma 1 ₼-dır.");
+    if (amt < 0.01) return setMsg("Minimum məbləğ 0.01 ₼-dır.");
     if (!file) return setMsg("Ödəniş qəbzini (şəkil) yükləyin.");
     if (!agree) return setMsg("Ödəniş şərtlərini qəbul edin.");
     setBusy(true);
@@ -2118,8 +2118,8 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
       {msg && <div className="ab-topup-msg">{msg}</div>}
 
       <label className="ab-topup-field">
-        <span>Balans məbləği (₼) — minimum 1 ₼</span>
-        <input type="number" min="1" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="məs. 10" />
+        <span>Balans məbləği (₼) — minimum 0.01 ₼</span>
+        <input type="number" min="0.01" step="0.01" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="məs. 10" />
       </label>
 
       <div className="ab-topup-tiers">
@@ -2130,7 +2130,7 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
           </button>
         ))}
       </div>
-      {amt >= 1 && (
+      {amt > 0 && (
         <div className="ab-topup-sum">
           Ödəniləcək: <b>{amt.toFixed(2)} ₼</b>{cb > 0 && <> · Cashback: <b style={{ color: "var(--gold)" }}>+{cb} ₼</b></>}
         </div>
@@ -2138,7 +2138,10 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
 
       {online && (
         <div className="ep-online">
-          <div className="ep-online-h">⚡ Ani ödəniş — balans dərhal artır</div>
+          <div className="ep-online-top">
+            <div className="ep-online-h">Təhlükəsiz ödəniş</div>
+            <div className="ep-online-sub">Balans dərhal artır · Cashback avtomatik</div>
+          </div>
           <div className="ep-online-btns">
             <button className="ep-pay ep-card" disabled={busy} onClick={() => payOnline("card")}>
               <CreditCard size={18} /> {busy ? "Açılır..." : "Kartla ödə"}
@@ -2147,7 +2150,8 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
               Apple Pay · Google Pay
             </button>
           </div>
-          <div className="ep-online-note">Visa · Mastercard · Apple Pay · Google Pay — təhlükəsiz ödəniş Epoint vasitəsilə. Cashback avtomatik əlavə olunur.</div>
+          <PayBrands />
+          <div className="ep-trust"><EpointMark /><span>Epoint tərəfindən qurulan təhlükəsiz ödəniş sistemi</span></div>
           <button className="ab-topup-ruleslink" onClick={() => setShowManual((v) => !v)}>
             {showManual ? "Kartdan karta köçürməni gizlət" : "və ya kartdan karta köçürmə ilə ödə (qəbz yükləməklə)"}
           </button>
@@ -2201,6 +2205,20 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
   );
 }
 
+function PayBrands() {
+  return (
+    <div className="ep-brands">
+      <svg viewBox="0 0 48 16" aria-label="Visa"><rect width="48" height="16" rx="3" fill="#fff"/><text x="24" y="12" textAnchor="middle" fontFamily="Arial,Helvetica,sans-serif" fontWeight="800" fontStyle="italic" fontSize="11" fill="#1434CB">VISA</text></svg>
+      <svg viewBox="0 0 44 24" aria-label="Mastercard"><rect width="44" height="24" rx="3" fill="#fff"/><circle cx="18" cy="12" r="7" fill="#EB001B"/><circle cx="26" cy="12" r="7" fill="#F79E1B"/><path d="M22 6.9a7 7 0 0 0 0 10.2 7 7 0 0 0 0-10.2z" fill="#FF5F00"/></svg>
+      <span className="ep-brand-chip"><svg viewBox="0 0 24 24" width="12" height="13"><path fill="#111" d="M17.05 12.04c-.03-2.72 2.22-4.02 2.32-4.09-1.27-1.85-3.24-2.11-3.94-2.14-1.68-.17-3.27.99-4.12.99-.84 0-2.15-.96-3.54-.94-1.82.03-3.5 1.06-4.44 2.69-1.89 3.28-.48 8.13 1.36 10.79.9 1.3 1.97 2.76 3.38 2.71 1.36-.05 1.87-.88 3.51-.88 1.64 0 2.1.88 3.54.85 1.46-.03 2.39-1.33 3.28-2.63 1.03-1.51 1.46-2.97 1.48-3.05-.03-.01-2.84-1.09-2.87-4.3zM14.33 4.02c.75-.91 1.25-2.17 1.11-3.42-1.08.04-2.38.72-3.15 1.63-.69.8-1.3 2.08-1.14 3.31 1.2.09 2.43-.61 3.18-1.52z"/></svg>Pay</span>
+      <span className="ep-brand-chip"><svg viewBox="0 0 24 24" width="13" height="13"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.2c-.3 1.4-1.1 2.6-2.3 3.4v2.8h3.7C21.7 18.4 23 15.6 23 12.3z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.8c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v2.9C3.7 21.4 7.5 24 12 24z"/><path fill="#FBBC05" d="M5.6 14.8c-.2-.7-.4-1.4-.4-2.1s.1-1.5.4-2.1V7.6H1.8C1.1 9 .7 10.4.7 12s.4 3 1.1 4.4l3.8-2.9z"/><path fill="#EA4335" d="M12 5.2c1.7 0 3.2.6 4.4 1.7l3.3-3.3C17.7 1.7 15.1.7 12 .7 7.5.7 3.7 3.3 1.8 7.6l3.8 2.9C6.5 7.2 9 5.2 12 5.2z"/></svg>Pay</span>
+    </div>
+  );
+}
+function EpointMark() {
+  return (<span className="ep-mark">ep<i/>int</span>);
+}
+
 const EP_CSS = `
 .ep-online{margin:12px 0 6px;padding:14px;border-radius:16px;border:1px solid rgba(225,18,42,.35);
   background:linear-gradient(160deg,rgba(225,18,42,.10),transparent 70%),var(--surface);}
@@ -2213,6 +2231,14 @@ const EP_CSS = `
 .ep-card{background:var(--gold);color:#fff;box-shadow:0 10px 22px -10px rgba(225,18,42,.7);}
 .ep-wallet{background:#000;color:#fff;border:1px solid rgba(255,255,255,.25);font-size:13.5px;}
 .ep-online-note{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.45;}
+.ep-online-top{margin-bottom:10px;}
+.ep-online-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.ep-brands{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
+.ep-brands>svg{height:22px;width:auto;display:block;}
+.ep-brand-chip{height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:6px;background:#fff;border:1px solid rgba(0,0,0,.1);font-size:12px;font-weight:700;color:#111;}
+.ep-trust{display:flex;align-items:center;gap:7px;margin-top:11px;font-size:11px;color:var(--muted);line-height:1.4;}
+.ep-mark{display:inline-flex;align-items:center;font-weight:800;font-size:12px;color:#111;background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:6px;padding:2px 7px;letter-spacing:.2px;}
+.ep-mark i{width:5px;height:5px;border-radius:50%;background:#e1122a;margin:0 1.5px;display:inline-block;}
 .ep-ret{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;}
 .ep-ret-box{width:min(380px,100%);border-radius:20px;padding:26px 22px;text-align:center;background:var(--bg);border:1px solid var(--line);color:var(--text);
   box-shadow:0 30px 60px -20px rgba(0,0,0,.7);font-family:'Inter',sans-serif;}
