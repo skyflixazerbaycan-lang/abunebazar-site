@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   if (!configured()) return res.status(503).json({ error: "not_configured" });
 
   const user = await getUser(req);
-  if (!user) return res.status(401).json({ error: "auth" });
+  if (!user) { console.error("epoint/create: auth failed (getUser null)"); return res.status(401).json({ error: "auth", message: "Giriş təsdiqlənmədi. Çıxış edib yenidən daxil olun." }); }
 
   const body = readBody(req);
   const amount = Math.round(Number(String(body.amount || "").replace(",", ".")) * 100) / 100;
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
       amount, cashback, method, status: "new",
     }),
   });
-  if (!ins.ok) return res.status(500).json({ error: "db", message: "Ödəniş qeydə alınmadı." });
+  if (!ins.ok) { const t = await ins.text().catch(()=> ""); console.error("epoint/create: db insert failed", ins.status, t.slice(0,300)); return res.status(500).json({ error: "db", message: "Ödəniş qeydə alınmadı (baza). " + t.slice(0,120) }); }
 
   const back = (r) => `${SITE}/?pay=${r}&o=${orderId}#hesab`;
   const payload = {
