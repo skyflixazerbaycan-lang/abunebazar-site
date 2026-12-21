@@ -1,5 +1,6 @@
-import { configured } from "./_lib.js";
-export default function handler(req, res) {
+import { configured, getFees } from "./_lib.js";
+export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ enabled: configured() });
+  const fees = await getFees();
+  res.status(200).json({ enabled: configured(), fee_card: fees.card, fee_wallet: fees.wallet });
 }

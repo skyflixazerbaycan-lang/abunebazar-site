@@ -2038,14 +2038,15 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [showRules, setShowRules] = useState(false);
-  const [online, setOnline] = useState(null);
+  const [cfg, setCfg] = useState(null);
   const [showManual, setShowManual] = useState(false);
   useEffect(() => {
     let alive = true;
     fetch("/api/epoint/config", { cache: "no-store" }).then((r) => (r.ok ? r.json() : { enabled: false }))
-      .then((j) => { if (alive) setOnline(!!j.enabled); }).catch(() => { if (alive) setOnline(false); });
+      .then((j) => { if (alive) setCfg(j || { enabled: false }); }).catch(() => { if (alive) setCfg({ enabled: false }); });
     return () => { alive = false; };
   }, []);
+  const online = cfg ? !!cfg.enabled : null;
 
   const amt = Math.max(0, parseFloat(String(amount).replace(",", ".")) || 0);
 
@@ -2072,6 +2073,9 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
     }
   }
   const cb = cashbackFor(amt);
+  const feePct = cfg && Number.isFinite(cfg.fee_card) ? cfg.fee_card : 3;
+  const feeAmt = Math.round(amt * feePct) / 100;
+  const totalPay = Math.round((amt + feeAmt) * 100) / 100;
   const waDigits = String(whatsapp || "517873090").replace(/[^0-9]/g, "");
 
   async function copyCard() {
@@ -2132,7 +2136,7 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
       </div>
       {amt > 0 && (
         <div className="ab-topup-sum">
-          Ödəniləcək: <b>{amt.toFixed(2)} ₼</b>{cb > 0 && <> · Cashback: <b style={{ color: "var(--gold)" }}>+{cb} ₼</b></>}
+          Balansa yüklənəcək: <b>{amt.toFixed(2)} ₼</b>{cb > 0 && <> · Cashback: <b style={{ color: "var(--gold)" }}>+{cb} ₼</b></>}
         </div>
       )}
 
@@ -2142,6 +2146,14 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
             <div className="ep-online-h">Təhlükəsiz ödəniş</div>
             <div className="ep-online-sub">Balans dərhal artır · Cashback avtomatik</div>
           </div>
+          {amt > 0 && (
+            <div className="ep-fee">
+              <div className="ep-fee-row"><span>Balansa yüklənəcək</span><b>{amt.toFixed(2)} ₼</b></div>
+              {cb > 0 && <div className="ep-fee-row ep-fee-cb"><span>Cashback bonusu</span><b>+{cb} ₼</b></div>}
+              <div className="ep-fee-row"><span>Komissiya ({feePct}%)</span><b>+{feeAmt.toFixed(2)} ₼</b></div>
+              <div className="ep-fee-row ep-fee-total"><span>Kartdan çıxılacaq (cəmi)</span><b>{totalPay.toFixed(2)} ₼</b></div>
+            </div>
+          )}
           <div className="ep-online-btns">
             <button className="ep-pay ep-card" disabled={busy} onClick={() => payOnline("card")}>
               <CreditCard size={18} /> {busy ? "Açılır..." : "Kartla ödə"}
@@ -2233,6 +2245,13 @@ const EP_CSS = `
 .ep-online-note{margin-top:9px;font-size:11.5px;color:var(--muted);line-height:1.45;}
 .ep-online-top{margin-bottom:10px;}
 .ep-online-sub{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.ep-fee{margin:11px 0;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);}
+.ep-fee-row{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted);padding:3px 0;}
+.ep-fee-row b{color:var(--text);font-weight:700;}
+.ep-fee-cb b{color:var(--gold);}
+.ep-fee-total{margin-top:5px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px;}
+.ep-fee-total span{color:var(--text);font-weight:700;}
+.ep-fee-total b{color:var(--gold);font-size:15px;}
 .ep-brands{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);}
 .ep-brands>svg{height:22px;width:auto;display:block;}
 .ep-brand-chip{height:22px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:6px;background:#fff;border:1px solid rgba(0,0,0,.1);font-size:12px;font-weight:700;color:#111;}

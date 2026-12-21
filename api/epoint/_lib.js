@@ -103,3 +103,20 @@ export async function creditIfPaid(orderId, d) {
     p_raw: d,
   });
 }
+
+// Komissiya faizləri (settings cədvəlindən; tapılmasa 3%)
+export async function getFees() {
+  try {
+    const r = await fetch(`${SUPA_URL}/rest/v1/settings?key=in.(epoint_fee_card,epoint_fee_wallet)&select=key,value`, { headers: sbHeaders() });
+    if (r.ok) {
+      const rows = await r.json();
+      const m = {};
+      (rows || []).forEach((x) => { m[x.key] = parseFloat(String(x.value).replace(",", ".")); });
+      return {
+        card: Number.isFinite(m.epoint_fee_card) ? m.epoint_fee_card : 3,
+        wallet: Number.isFinite(m.epoint_fee_wallet) ? m.epoint_fee_wallet : 3,
+      };
+    }
+  } catch (e) { console.error("getFees xeta", String(e)); }
+  return { card: 3, wallet: 3 };
+}
