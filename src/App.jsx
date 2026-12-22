@@ -4273,6 +4273,16 @@ const HEIST_ART = (
 );
 const CONTRACT_EXTRA_GROUPS = [
   {
+    heading: "Netflix abunəliyinin başqa platformaya dəyişdirilməsi (kompensasiya)",
+    items: [
+      "Bu müqaviləni (kompensasiya razılaşmasını) qəbul etməklə, tərəflər arasında aşağıdakılar barədə razılıq əldə olunur.",
+      "Netflix abunəliyimdən imtina edir və onun seçdiyim abunəliyə çevrilməsini qəbul edirəm.",
+      "Bundan sonra qalan müddətin Netflix olaraq verilməsini tələb edə bilmərəm.",
+      "Gələcəkdə Netflix abunəliyi bərpa olunduqda, onu yalnız və yalnız ödəniş əsasında götürəcəyimi qəbul edirəm.",
+      "Digər sayt daxili qaydaları qəbul edirəm.",
+    ],
+  },
+  {
     heading: "Geri ödənişin mümkün olmadığı hallar",
     items: [
       "Dərhal təqdim olunan elektron xidmətlər, rəqəmsal məzmun və promokodlar Azərbaycan Respublikasının “İstehlakçıların Hüquqlarının Müdafiəsi Haqqında” Qanununa əsasən geri qaytarılmır.",
@@ -6243,15 +6253,6 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                       <span className="sa-ps-term">12 aylıq abunəlik</span>
                     </button>
                   ))}
-                </div>
-                <div className="sa-ps-contract">
-                  Bu müqaviləni qəbul etməklə, tərəflər arasında aşağıdakılar barədə razılıq əldə olunur:
-                  <ul>
-                    <li>Netflix abunəliyimdən imtina edir və onun seçdiyim abunəliyə çevrilməsini qəbul edirəm.</li>
-                    <li>Bundan sonra qalan müddətin Netflix olaraq verilməsini tələb edə bilmərəm.</li>
-                    <li>Gələcəkdə Netflix abunəliyi bərpa olunduqda, onu yalnız və yalnız ödəniş əsasında götürəcəyimi qəbul edirəm.</li>
-                    <li>Digər sayt daxili qaydaları (aşağıda) qəbul edirəm.</li>
-                  </ul>
                 </div>
                 <button className={`sa-crules-toggle ${psRulesOpen ? "open" : ""}`} onClick={() => setPsRulesOpen((v) => !v)}>
                   <span><FileText size={16} /> Sayt daxili qaydalar</span>
