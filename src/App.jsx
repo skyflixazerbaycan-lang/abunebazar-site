@@ -2154,9 +2154,12 @@ function BalanceTopUp({ user, profile, whatsapp, onClose, onDone }) {
               <div className="ep-fee-row ep-fee-total"><span>Kartdan çıxılacaq (cəmi)</span><b>{totalPay.toFixed(2)} ₼</b></div>
             </div>
           )}
-          <div className="ep-online-btns ep-online-btns-single">
+          <div className="ep-online-btns">
             <button className="ep-pay ep-card" disabled={busy} onClick={() => payOnline("card")}>
               <CreditCard size={18} /> {busy ? "Açılır..." : "Kartla ödə"}
+            </button>
+            <button className="ep-pay ep-wallet" disabled={busy} onClick={() => payOnline("wallet")}>
+              Apple Pay · Google Pay
             </button>
           </div>
           <PayBrands />
