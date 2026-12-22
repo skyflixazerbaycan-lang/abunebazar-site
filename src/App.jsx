@@ -5470,10 +5470,10 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     try { const q = new URLSearchParams(window.location.search); return { nf: q.get("nf") || "", pin: q.get("pin") || "" }; } catch { return { nf: "", pin: "" }; }
   })();
   const renewReturn = (() => { try { return new URLSearchParams(window.location.search).get("renew") || ""; } catch { return ""; } })();
-  const isNetflixCustomer = !!result && (!result.service || /netflix/i.test(String(result.service)));
   const [phone, setPhone] = useState(saved?.phone || embedPhone || dlvParams.nf || "");
   const [pin, setPin] = useState(saved?.pin || embedPin || dlvParams.pin || "");
   const [result, setResult] = useState(null);
+  const isNetflixCustomer = !!result && (!result.service || /netflix/i.test(String(result.service)));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [resolvedSlug, setResolvedSlug] = useState(null); // köçürülübsə cari hesabın slug-u
