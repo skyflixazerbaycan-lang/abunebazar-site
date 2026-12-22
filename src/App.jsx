@@ -4276,6 +4276,7 @@ const CONTRACT_EXTRA_GROUPS = [
     heading: "Netflix abunəliyinin başqa platformaya dəyişdirilməsi (kompensasiya)",
     items: [
       "Bu müqaviləni (kompensasiya razılaşmasını) qəbul etməklə, tərəflər arasında aşağıdakılar barədə razılıq əldə olunur.",
+      "Qəbul etdiyiniz istifadəçi şərtlərinə əsasən, platform daxili bağlanmalara, hesabların deaktiv olunmasına və marketinq/siyasət dəyişikliklərinə görə SkyFlix Azerbaycan məsuliyyət daşımır. Belə hallarda ödəniş geri qaytarılmır — onun əvəzinə başqa platforma abunəliyi təklif olunur.",
       "Netflix abunəliyimdən imtina edir və onun seçdiyim abunəliyə çevrilməsini qəbul edirəm.",
       "Bundan sonra qalan müddətin Netflix olaraq verilməsini tələb edə bilmərəm.",
       "Gələcəkdə Netflix abunəliyi bərpa olunduqda, onu yalnız və yalnız ödəniş əsasında götürəcəyimi qəbul edirəm.",
@@ -6238,6 +6239,11 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                   mümkün deyil — bu vəziyyət bizdən asılı deyil. Əvəzində, qalan müddətiniz üçün sizə başqa bir film
                   platformasında <b>12 aylıq</b> abunəlik təklif edirik. Aşağıdan birini seçin:
                 </p>
+                {psStatus?.contract_accepted_at && (
+                  <p className="sa-cmodal-note" style={{ marginTop: 12, color: "#F5D06A", background: "rgba(245,208,106,0.08)", border: "1px solid rgba(245,208,106,0.25)", borderRadius: 10, padding: "10px 12px" }}>
+                    <b>{skyFmtDate(psStatus.contract_accepted_at, false)}</b> tarixində qəbul etdiyiniz istifadəçi şərtlərinə əsasən: platform daxili bağlanmalara və marketinq siyasətinin dəyişməsinə görə məsuliyyət daşımırıq. Bu, ödənişin geri qaytarılması deyil — ödənişinizin əvəzinə başqa platforma təklifidir.
+                  </p>
+                )}
               </div>
               <div className="sa-cmodal-body">
                 <div className="sa-ps-grid">
