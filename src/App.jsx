@@ -6354,7 +6354,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                       <div className="sa-rnw-sum-gift"><Gift size={14} /> {giftFor(renewPlan.months, renewPath)}</div>
                     )}
                   </div>
-                  {epCfg?.enabled && (() => {
+                  {epCfg?.enabled && !isNetflixCustomer && (() => {
                     const amt = Math.round(parseFloat(renewPlan.amount) * 100) / 100;
                     const pct = Number.isFinite(epCfg.fee_card) ? epCfg.fee_card : 3;
                     const fee = Math.round(amt * pct) / 100;
