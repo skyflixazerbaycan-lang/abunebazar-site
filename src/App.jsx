@@ -5572,6 +5572,12 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
       });
       if (err || !data || data.status !== "ok") throw new Error("Qəbul olunmadı, yenidən cəhd edin.");
       setPsStatus({ accepted: true, platform: psChoice });
+      try {
+        const plabel = (SWITCH_PLATFORMS.find((pp) => pp.key === psChoice) || {}).label || psChoice;
+        const waNum = String(whatsapp || "517873090").replace(/[^0-9]/g, "");
+        const msg = encodeURIComponent(`Salam! Mən Netflix abunəliyimi ${plabel} (12 aylıq) abunəliyinə dəyişmək istəyirəm. Nömrəm: +${skyNormPhone(phone)}`);
+        window.open(`https://wa.me/${waNum}?text=${msg}`, "_blank");
+      } catch {}
     } catch (e) {
       setError(e.message || "Xəta baş verdi.");
     } finally { setPsBusy(false); }
@@ -5812,9 +5818,6 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
 
   return (
     <div className={"sa-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "") + (NEWYEAR ? " ny-on" : "")}>
-      {(result?.status === "ok" || result?.status === "expired") && !adClosed && (
-        <AdOverlay whatsapp={whatsapp} onClose={() => setAdClosed(true)} />
-      )}
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
       {VICTORY && <VictoryMusic />}
@@ -6213,7 +6216,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
           </div>
         )}
 
-        {result?.status === "ok" && contractAccepted === true && isNetflixCustomer && psStatus && psStatus.accepted === false && (
+        {result?.status === "ok" && contractAccepted === true && isNetflixCustomer && psStatus && psStatus.enabled && psStatus.accepted === false && (
           <div className="sa-cmodal" role="dialog" aria-modal="true">
             <div className="sa-cmodal-box">
               <div className="sa-cmodal-head">
@@ -7680,6 +7683,7 @@ function SharedAccountsAdmin() {
   const [contracts, setContracts] = useState([]);
   const [platformSwitches, setPlatformSwitches] = useState([]);
   const [psSearch, setPsSearch] = useState("");
+  const [psEnabled, setPsEnabled] = useState(null);
   const [contractSearch, setContractSearch] = useState("");
   const [renewReqs, setRenewReqs] = useState([]);
   const [pendingRenewCount, setPendingRenewCount] = useState(0);
@@ -7766,6 +7770,17 @@ function SharedAccountsAdmin() {
   async function loadPlatformSwitches() {
     const { data } = await supabase.from("platform_switches").select("*").order("accepted_at", { ascending: false });
     setPlatformSwitches(data || []);
+    try {
+      const { data: st } = await supabase.from("settings").select("value").eq("key", "platform_switch_on").maybeSingle();
+      setPsEnabled(!!st && ["1", "true", "on"].includes(String(st.value).toLowerCase()));
+    } catch {}
+  }
+  async function togglePlatformSwitch() {
+    const nv = psEnabled ? "0" : "1";
+    const { error } = await supabase.from("settings").upsert([{ key: "platform_switch_on", value: nv }]);
+    if (error) return flashMsg("Xəta: " + error.message);
+    setPsEnabled(nv === "1");
+    flashMsg(nv === "1" ? "Açıldı — müştərilər indi görür ✓" : "Bağlandı — müştərilər görmür ✓");
   }
   async function loadContracts() {
     // Supabase sorğusu maks. 1000 sətir qaytarır — hamısını səhifə-səhifə gətir
@@ -9202,6 +9217,15 @@ function SharedAccountsAdmin() {
                   <span style={{ fontWeight: 700, fontSize: 15 }}>Platform dəyişimini qəbul edənlər ({list.length})</span>
                   <button style={S.mini} onClick={loadPlatformSwitches}><RotateCw size={12} /> Yenilə</button>
                 </div>
+                <button
+                  onClick={togglePlatformSwitch}
+                  style={{ width: "100%", marginBottom: 12, padding: "12px 14px", borderRadius: 12, border: "1px solid var(--line)", cursor: "pointer",
+                    background: psEnabled ? "rgba(31,157,85,0.14)" : "rgba(225,18,42,0.12)",
+                    color: psEnabled ? "#5ee89f" : "#FF9BA6", fontWeight: 700, fontSize: 14, textAlign: "left" }}>
+                  {psEnabled === null ? "⏳ Yüklənir..." : psEnabled
+                    ? "🟢 AÇIQ — müştərilər kompensasiya ekranını görür.  (bağlamaq üçün bas)"
+                    : "🔴 BAĞLI — müştərilər görmür (gizli).  (açmaq üçün bas)"}
+                </button>
                 <input style={{ ...S.input, marginBottom: 10 }} placeholder="Nömrə və ya ad ilə axtar" value={psSearch} onChange={(e) => setPsSearch(e.target.value)} />
                 {!platformSwitches.length && <p style={S.small}>Hələ heç kim platform dəyişimini qəbul etməyib. Müştəri kabinetə girib seçim etdikcə burada görünəcək.</p>}
                 {platformSwitches.length > 0 && !list.length && <p style={S.small}>Axtarışa uyğun nəticə yoxdur.</p>}
