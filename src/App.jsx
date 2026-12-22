@@ -4328,6 +4328,15 @@ function skyNormPhone(p) {
   return d;
 }
 
+function skyDeviceLabel(ua) {
+  if (!ua) return "";
+  const u = String(ua);
+  const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android"
+    : /Windows/.test(u) ? "Windows" : /Macintosh|Mac OS X/.test(u) ? "Mac" : /Linux/.test(u) ? "Linux" : "Naməlum cihaz";
+  const br = /Edg/.test(u) ? "Edge" : /OPR|Opera/.test(u) ? "Opera" : /SamsungBrowser/.test(u) ? "Samsung Internet"
+    : /CriOS|Chrome/.test(u) ? "Chrome" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "";
+  return br ? os + " · " + br : os;
+}
 function skyFmtDate(v, withTime = true) {
   if (!v) return "—";
   const d = new Date(v);
@@ -5531,7 +5540,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
     if (!agreeChecked || accepting) return;
     setAccepting(true);
     try {
-      await supabase.rpc("accept_contract", { p_phone: phone, p_name: result?.name || "", p_version: CONTRACT_VERSION });
+      await supabase.rpc("accept_contract", { p_phone: phone, p_name: result?.name || "", p_version: CONTRACT_VERSION, p_user_agent: (typeof navigator !== "undefined" ? navigator.userAgent : "") });
       setContractAccepted(true);
     } catch (e) {
       setError("Qəbul qeydə alınmadı, bir daha yoxlayın.");
@@ -9024,6 +9033,11 @@ function SharedAccountsAdmin() {
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 700, fontFamily: "'JetBrains Mono',monospace", fontSize: 15 }}>+{c.phone}</div>
                       <div style={S.small}>{c.name ? c.name + " · " : ""}{skyFmtDate(c.accepted_at)} · {c.version}</div>
+                      {(c.user_agent || c.ip) && (
+                        <div style={{ ...S.small, marginTop: 2, color: "var(--muted)" }}>
+                          {c.user_agent ? "📱 " + skyDeviceLabel(c.user_agent) : ""}{c.user_agent && c.ip ? "   ·   " : ""}{c.ip ? "🌐 " + c.ip : ""}
+                        </div>
+                      )}
                     </div>
                     <button style={S.mini} onClick={async () => (await skyCopy(c.phone)) && flashMsg("Nömrə kopyalandı ✓")}><Copy size={12} /></button>
                   </div>
@@ -12091,7 +12105,7 @@ function PortalPage() {
     if (!/^\d{4}$/.test(pin)) { setErr("4 rəqəmli PIN təyin edin."); return; }
     if (!agree) { setErr("Davam etmək üçün istifadəçi şərtlərini qəbul edin."); return; }
     setErr("");
-    try { await supabase.rpc("accept_contract", { p_phone: ph, p_name: "", p_version: CONTRACT_VERSION }); } catch {}
+    try { await supabase.rpc("accept_contract", { p_phone: ph, p_name: "", p_version: CONTRACT_VERSION, p_user_agent: (typeof navigator !== "undefined" ? navigator.userAgent : "") }); } catch {}
     setScreen("pay");
   }
 
