@@ -6006,7 +6006,15 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
         .sa-rnw-or{text-align:center;font-size:12px;color:#8a6f6d;margin-top:12px;}
         .sa-paid-banner{background:rgba(30,160,90,0.14);border:1px solid rgba(40,200,120,0.4);color:#bdf5d4;border-radius:12px;padding:11px 13px;font-size:13.5px;line-height:1.45;margin-bottom:14px;}
         .sa-paid-err{background:rgba(225,18,42,0.12);border-color:rgba(255,59,78,0.4);color:#FFB3BA;}
-        .sa-ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+        .sa-ps-intro{padding:14px 18px 2px;}
+        .sa-ps-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:6px;}
+        @media(max-height:720px){
+          .sa-cmodal-head{padding:14px 20px 10px;}
+          .sa-cmodal-art{margin-bottom:6px;transform:scale(0.85);}
+          .sa-cmodal-title{font-size:17px;margin-bottom:0;}
+          .sa-ps-opt{padding:10px;}
+          .sa-ps-intro{padding:12px 16px 2px;}
+        }
         .sa-ps-opt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.14);background:#150708;color:#F5EBEA;cursor:pointer;text-align:left;transition:border-color .15s, box-shadow .15s;}
         .sa-ps-opt.sel{background:#1D0D0E;}
         .sa-ps-dot{width:10px;height:10px;border-radius:50%;display:block;}
@@ -6233,20 +6241,21 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
               <div className="sa-cmodal-head">
                 <div className="sa-cmodal-art">⚠️</div>
                 <h2 className="sa-cmodal-title">Vacib məlumat — Netflix abunəliyiniz</h2>
-                <p className="sa-cmodal-note">
-                  Dünya üzrə bütün Netflix satıcılarının (reseller) ortaq hesabları qlobal şəkildə bağlanıb.
-                  “Netflix satıram” deyən heç kimə etibar etməyin. Bu səbəbdən, təəssüf ki, ödənişinizin geri qaytarılması
-                  mümkün deyil — bu vəziyyət bizdən asılı deyil. Əvəzində, qalan müddətiniz üçün sizə başqa bir film
-                  platformasında <b>12 aylıq</b> abunəlik təklif edirik. Aşağıdan birini seçin:
-                </p>
-                {psStatus?.contract_accepted_at && (
-                  <p className="sa-cmodal-note" style={{ marginTop: 12, color: "#F5D06A", background: "rgba(245,208,106,0.08)", border: "1px solid rgba(245,208,106,0.25)", borderRadius: 10, padding: "10px 12px" }}>
-                    <b>{skyFmtDate(psStatus.contract_accepted_at, false)}</b> tarixində qəbul etdiyiniz istifadəçi şərtlərinə əsasən: platform daxili bağlanmalara və marketinq siyasətinin dəyişməsinə görə məsuliyyət daşımırıq. Bu, ödənişin geri qaytarılması deyil — ödənişinizin əvəzinə başqa platforma təklifidir.
-                  </p>
-                )}
               </div>
               <div className="sa-cmodal-body">
-                <div className="sa-ps-grid">
+                <div className="sa-ps-intro">
+                  <p className="sa-cmodal-note" style={{ textAlign: "left" }}>
+                    Dünya üzrə bütün Netflix satıcılarının (reseller) ortaq hesabları qlobal şəkildə bağlanıb.
+                    “Netflix satıram” deyən heç kimə etibar etməyin. Bu səbəbdən, təəssüf ki, ödənişinizin geri qaytarılması
+                    mümkün deyil — bu vəziyyət bizdən asılı deyil. Əvəzində, qalan müddətiniz üçün sizə başqa bir film
+                    platformasında <b>12 aylıq</b> abunəlik təklif edirik. Aşağıdan birini seçin:
+                  </p>
+                  {psStatus?.contract_accepted_at && (
+                    <p className="sa-cmodal-note" style={{ marginTop: 10, textAlign: "left", color: "#F5D06A", background: "rgba(245,208,106,0.08)", border: "1px solid rgba(245,208,106,0.25)", borderRadius: 10, padding: "9px 11px", fontSize: 12.5 }}>
+                      <b>{skyFmtDate(psStatus.contract_accepted_at, false)}</b> tarixində qəbul etdiyiniz istifadəçi şərtlərinə əsasən: platform daxili bağlanmalara və marketinq siyasətinin dəyişməsinə görə məsuliyyət daşımırıq. Bu, ödənişin geri qaytarılması deyil — ödənişinizin əvəzinə başqa platforma təklifidir.
+                    </p>
+                  )}
+                  <div className="sa-ps-grid">
                   {SWITCH_PLATFORMS.map((pp) => (
                     <button
                       key={pp.key}
@@ -6259,6 +6268,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                       <span className="sa-ps-term">12 aylıq abunəlik</span>
                     </button>
                   ))}
+                  </div>
                 </div>
                 <button className={`sa-crules-toggle ${psRulesOpen ? "open" : ""}`} onClick={() => setPsRulesOpen((v) => !v)}>
                   <span><FileText size={16} /> Sayt daxili qaydalar</span>
