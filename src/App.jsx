@@ -10800,6 +10800,9 @@ function MainApp() {
         .ab-fav-btn:hover{ background:rgba(0,0,0,0.65); }
         .ab-notif-dot{ position:absolute; top:-4px; right:-4px; background:#E1122A; color:#fff; border-radius:999px; min-width:17px; height:17px; font-size:10px; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 4px; }
         .ab-notif-panel{ position:absolute; top:46px; right:0; width:300px; max-height:380px; overflow-y:auto; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:0 12px 30px -10px rgba(0,0,0,0.4); z-index:50; }
+        @media(max-width:640px){
+          .ab-notif-panel{ position:fixed; top:64px; left:12px; right:12px; width:auto; max-height:72vh; z-index:300; box-shadow:0 18px 50px rgba(0,0,0,0.55); }
+        }
         .ab-notif-head{ font-weight:700; padding:12px 14px; border-bottom:1px solid var(--line); }
         .ab-notif-empty{ padding:16px 14px; color:var(--muted); font-size:13.5px; }
         .ab-notif-item{ padding:11px 14px; border-bottom:1px solid var(--line); }
