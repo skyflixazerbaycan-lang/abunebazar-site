@@ -10804,7 +10804,8 @@ function MainApp() {
           .ab-notif-panel{ position:fixed; top:60px; left:12px; right:12px; width:auto; max-height:54vh; z-index:300; border-radius:16px; box-shadow:0 20px 55px rgba(0,0,0,0.65); }
           .ab-notif-head{ position:sticky; top:0; background:var(--surface); z-index:1; }
         }
-        .ab-notif-head{ font-weight:700; padding:12px 14px; border-bottom:1px solid var(--line); }
+        .ab-notif-head{ font-weight:700; padding:12px 14px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px; }
+        .ab-notif-x{ background:rgba(255,255,255,0.06); border:1px solid var(--line); color:var(--text); cursor:pointer; width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
         .ab-notif-empty{ padding:16px 14px; color:var(--muted); font-size:13.5px; }
         .ab-notif-item{ padding:11px 14px; border-bottom:1px solid var(--line); }
         .ab-notif-title{ font-weight:600; font-size:14px; }
@@ -11671,7 +11672,7 @@ function MainApp() {
               </button>
               {notifOpen && (
                 <div className="ab-notif-panel">
-                  <div className="ab-notif-head">Bildirişlər</div>
+                  <div className="ab-notif-head"><span>Bildirişlər</span><button className="ab-notif-x" onClick={() => setNotifOpen(false)} aria-label="Bağla"><X size={16} /></button></div>
                   {notifs.length === 0 && <div className="ab-notif-empty">Bildiriş yoxdur.</div>}
                   {notifs.map((n) => (
                     <div key={n.id} className="ab-notif-item">
