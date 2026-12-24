@@ -10344,8 +10344,8 @@ const INTRO_CSS = `
   .iv-adbar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 16px;}
   .iv-adtag{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#eee;text-shadow:0 1px 6px rgba(0,0,0,.9);}
   .iv-adtag .dot{background:#F5B301;color:#1a1008;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:5px;}
-  .iv-skip{display:flex;align-items:center;gap:6px;background:rgba(18,18,18,.74);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:11px;cursor:pointer;font-family:inherit;backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent;}
-  .iv-skip:disabled{opacity:.55;cursor:default;}
+  .iv-count{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#eee;text-shadow:0 1px 6px rgba(0,0,0,.9);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);padding:7px 12px;border-radius:10px;backdrop-filter:blur(6px);}
+  .iv-count b{font-family:'Space Grotesk',sans-serif;font-weight:800;color:#F5B301;font-size:15px;min-width:13px;text-align:center;}
   .iv-prog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;background:rgba(255,255,255,.16);}
   .iv-prog i{display:block;height:100%;background:linear-gradient(90deg,#FF3B4E,#F5B301);transition:width .25s linear;}
 `;
@@ -10354,11 +10354,9 @@ function IntroVideo({ onDone }) {
   const vref = useRef(null);
   const [rem, setRem] = useState(null);
   const [muted, setMuted] = useState(true);
-  const [elapsed, setElapsed] = useState(0);
   const [closing, setClosing] = useState(false);
   const [prog, setProg] = useState(0);
   const doneRef = useRef(false);
-  const SKIP_AFTER = 5;
 
   // Sayt mahnısını (və açıq olan digər səsləri) intro boyu saxla
   useEffect(() => {
@@ -10401,7 +10399,6 @@ function IntroVideo({ onDone }) {
   const onTime = () => {
     const v = vref.current; if (!v || !v.duration) return;
     setRem(Math.max(0, Math.ceil(v.duration - v.currentTime)));
-    setElapsed(v.currentTime);
     setProg(Math.min(100, (v.currentTime / v.duration) * 100));
   };
 
@@ -10411,8 +10408,6 @@ function IntroVideo({ onDone }) {
     const nm = !v.muted; v.muted = nm; setMuted(nm);
     if (!nm) { try { v.play().catch(() => {}); } catch (er) {} }
   }
-
-  const canSkip = elapsed >= SKIP_AFTER;
 
   return (
     <div className={"iv-wrap" + (closing ? " out" : "")}>
@@ -10429,10 +10424,8 @@ function IntroVideo({ onDone }) {
           <span className="iv-flag" />
         </div>
         <div className="iv-adbar">
-          <div className="iv-adtag"><span className="dot">REKLAM</span>{rem != null && <span>bitməyə {rem} san</span>}</div>
-          <button className="iv-skip" disabled={!canSkip} onClick={finish}>
-            {canSkip ? "Keç ▸" : `Keç · ${Math.max(0, Math.ceil(SKIP_AFTER - elapsed))}s`}
-          </button>
+          <div className="iv-adtag"><span className="dot">💌 Təbrik məktubu</span></div>
+          {rem != null && <div className="iv-count">Bağlanmasına son <b>{rem}</b> san</div>}
         </div>
         <div className="iv-prog"><i style={{ width: prog + "%" }} /></div>
       </div>
