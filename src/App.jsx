@@ -5919,7 +5919,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
         .sa-crules-toggle:hover{background:#1d0d0e;}
         .sa-crules-chev{transition:transform .2s ease;flex-shrink:0;color:#A98D8B;}
         .sa-crules-toggle.open .sa-crules-chev{transform:rotate(180deg);}
-        .sa-cmodal-scroll{overflow-y:auto;padding:16px 20px;-webkit-overflow-scrolling:touch;}
+        .sa-cmodal-scroll{padding:6px 20px 16px;}
         .sa-cgroup{margin-bottom:18px;}
         .sa-cgroup-h{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:14.5px;color:#FF8A95;
           margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.08);}
@@ -6189,7 +6189,11 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                 </p>
               </div>
               <div className="sa-cmodal-body">
-                <button className={`sa-crules-toggle ${rulesOpen ? "open" : ""}`} onClick={() => setRulesOpen((v) => !v)}>
+                <button className={`sa-crules-toggle ${rulesOpen ? "open" : ""}`} onClick={(e) => {
+                  const willOpen = !rulesOpen; const btn = e.currentTarget;
+                  setRulesOpen(willOpen);
+                  if (willOpen) setTimeout(() => { try { btn.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (er) {} }, 70);
+                }}>
                   <span><FileText size={16} /> İstifadəçi şərtləri</span>
                   <ChevronDown size={18} className="sa-crules-chev" />
                 </button>
@@ -6270,7 +6274,11 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
                   ))}
                   </div>
                 </div>
-                <button className={`sa-crules-toggle ${psRulesOpen ? "open" : ""}`} onClick={() => setPsRulesOpen((v) => !v)}>
+                <button className={`sa-crules-toggle ${psRulesOpen ? "open" : ""}`} onClick={(e) => {
+                  const willOpen = !psRulesOpen; const btn = e.currentTarget;
+                  setPsRulesOpen(willOpen);
+                  if (willOpen) setTimeout(() => { try { btn.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (er) {} }, 70);
+                }}>
                   <span><FileText size={16} /> Sayt daxili qaydalar</span>
                   <ChevronDown size={18} className="sa-crules-chev" />
                 </button>
