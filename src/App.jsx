@@ -10316,9 +10316,13 @@ const INTRO_SRC = "/intro/skyflix-intro.mp4";
 const INTRO_POSTER = "/intro/skyflix-intro-poster.jpg";
 const INTRO_KEY = "skyflix_intro_prez24";
 
+// Hər girişdə (hər səhifə yüklənməsində) bir dəfə göstər. Daxili keçidlərdə (əsas sayt ↔ #hesabgiris)
+// təkrar oynatmasın deyə yüklənmə başına modul bayrağı saxlanılır; yeniləmədə sıfırlanır → yenidən açılır.
+let introShownThisLoad = false;
 function useIntroGate() {
-  const [show, setShow] = useState(() => { try { return !sessionStorage.getItem(INTRO_KEY); } catch (e) { return true; } });
-  const close = () => { try { sessionStorage.setItem(INTRO_KEY, "1"); } catch (e) {} setShow(false); };
+  const [show, setShow] = useState(() => !introShownThisLoad);
+  useEffect(() => { introShownThisLoad = true; }, []);
+  const close = () => { introShownThisLoad = true; setShow(false); };
   return [show, close];
 }
 
