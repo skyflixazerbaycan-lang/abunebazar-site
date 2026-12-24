@@ -4515,6 +4515,9 @@ async function skyFetchAll(table, orderCol, ascending = true) {
 const GOOGLE_REVIEW_URL = "https://search.google.com/local/writereview?placeid=ChIJu3Kic8R9MEARY5ZKtf1zRKY";
 
 // ---- Abunəlik yeniləmə planları və hədiyyələr ----
+// Yeniləmə (vaxt artırma) müvəqqəti DAYANDIRILIB — müştəri kabinetində yeniləmə
+// təklifi, modal və kartdan karta ödəniş göndərmə göstərilmir. Yenidən açmaq üçün: false.
+const RENEWALS_OFF = true;
 const RENEW_WA = "994517873090";
 const RENEW_PLANS = [
   { months: 1, amount: "3.22", label: "1 ay" },
@@ -5754,6 +5757,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
 
   // ORTAQ üçün avtomatik tam ekran: ok-da 1–10 gün qalanda; vaxtı bitəndə həmişə
   useEffect(() => {
+    if (RENEWALS_OFF) return; // yeniləmə dayandırılıb — avtomatik açma
     const okWindow = result?.status === "ok" && contractAccepted === true && days !== null && days >= 1 && days <= 10;
     const expiredWindow = result?.status === "expired";
     if (isOrtaq && (okWindow || expiredWindow)) {
@@ -6317,7 +6321,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
           </div>
         )}
 
-        {renewOpen && (
+        {renewOpen && !RENEWALS_OFF && (
           <div className="sa-rnw" role="dialog" aria-modal="true">
             <div className="sa-rnw-box">
               {renewStep === "intro" && (
@@ -6569,7 +6573,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
             <button className="sa-btn sa-btn-ghost" onClick={() => check()} disabled={loading}>
               <RotateCw size={15} /> {loading ? "Yenilənir..." : "Yenilə"}
             </button>
-            {isOrtaq ? (
+            {!RENEWALS_OFF && (isOrtaq ? (
               <button className="sa-btn" style={{ marginTop: 10 }} onClick={() => { setRenewPath("direct"); setRenewStep("plans"); setRenewOpen(true); }}>
                 <RotateCw size={16} /> Abunəliyi artır
               </button>
@@ -6577,7 +6581,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
               <a className="sa-btn" style={{ marginTop: 10 }} href={`https://wa.me/${waDigits}?text=${encodeURIComponent(renewText)}`} target="_blank" rel="noreferrer">
                 <MessageCircle size={16} /> Abunəliyi artır
               </a>
-            ) : null}
+            ) : null)}
             <div className="sa-rules">
               <div className="sa-rules-head">
                 <Shield size={16} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -6600,9 +6604,8 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
             <h1 className="sa-title">Abunəliyinizin vaxtı bitib</h1>
             <p className="sa-sub">
               {result.service ? `${result.service} abunəliyiniz` : "Abunəliyiniz"} {skyFmtDate(result.expires_at, false)} tarixində bitib.
-              Artırandan sonra bu link dərhal yenidən açılacaq.
             </p>
-            {isOrtaq ? (
+            {!RENEWALS_OFF && (isOrtaq ? (
               <button className="sa-btn" onClick={() => { setRenewPath("direct"); setRenewStep("intro"); setRenewOpen(true); }}>
                 <RotateCw size={16} /> Abunəliyi artır
               </button>
@@ -6610,7 +6613,7 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
               <a className="sa-btn" href={`https://wa.me/${waDigits}?text=${encodeURIComponent(renewText)}`} target="_blank" rel="noreferrer">
                 <MessageCircle size={16} /> Artırmaq üçün yazın
               </a>
-            )}
+            ))}
             <button className="sa-btn sa-btn-ghost" onClick={() => check()} disabled={loading}>
               <RotateCw size={15} /> {loading ? "Yoxlanılır..." : "Artırdım, yenidən yoxla"}
             </button>
