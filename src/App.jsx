@@ -6441,19 +6441,6 @@ function SharedAccountPage({ slug, embedPhone, embedPin, onExit }) {
               {result.name ? `${result.name}, ` : ""}şifrə dəyişəndə bu səhifədə avtomatik yenilənir.
             </p>
 
-            {!reviewHidden && (
-              <div className="sa-review">
-                <div className="sa-review-stars">★★★★★</div>
-                <p className="sa-review-text">
-                  Xidmətimizi tam şəffaf şəkildə dəyərləndirərək rəyinizi bildirin, zəhmət olmasa. Digər müştərilərə kömək olsun.
-                </p>
-                <a className="sa-review-btn" href={GOOGLE_REVIEW_URL} target="_blank" rel="noreferrer" onClick={hideReview}>
-                  Google-da rəy yaz
-                </a>
-                <button className="sa-review-skip" onClick={hideReview}>Bağla</button>
-              </div>
-            )}
-
             <div className="sa-field">
               <div className="sa-field-top">
                 <span>Email / login</span>
@@ -12162,6 +12149,25 @@ const PORTAL_CSS = `
       background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:18px;
       display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);}
   .pt-vhint{text-align:center;font-size:11px;color:#8f7a79;margin-top:9px;}
+  /* --- Qeydiyyat müvəqqəti dayandırıldı ekranı --- */
+  .pt-stop-hero{position:relative;height:234px;overflow:hidden;}
+  .pt-stop-hero svg{position:absolute;inset:0;width:100%;height:100%;display:block;}
+  .pt-stop-hero::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(11,5,6,.04) 0%,rgba(11,5,6,.32) 52%,#190c0d 100%);}
+  .pt-stop-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:4;background:rgba(10,5,6,.55);border:1px solid rgba(245,179,1,.45);color:#F5B301;font-size:10px;font-weight:800;letter-spacing:2.5px;padding:5px 14px;border-radius:999px;backdrop-filter:blur(6px);white-space:nowrap;}
+  .pt-stop-head{position:absolute;left:16px;right:16px;bottom:18px;z-index:4;margin:0;text-align:center;font-family:'Space Grotesk',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.4px;font-size:29px;line-height:1.03;color:#fff;text-shadow:0 3px 22px rgba(0,0,0,.92),0 0 48px rgba(245,179,1,.3);}
+  .pt-stop-head .g{color:#F5B301;}
+  .pt-stop-sun{animation:ptSunPulse 3.6s ease-in-out infinite;}
+  @keyframes ptSunPulse{0%,100%{opacity:.82;}50%{opacity:1;}}
+  .pt-stop-hero .em{animation:ptEmberTw 3s ease-in-out infinite;}
+  .pt-stop-hero .em:nth-child(odd){animation-duration:4.4s;}
+  .pt-stop-hero .em:nth-child(3n){animation-delay:1.5s;}
+  @keyframes ptEmberTw{0%,100%{opacity:.25;}50%{opacity:.95;}}
+  .pt-stop-body{text-align:center;padding:2px 2px 6px;}
+  .pt-stop-lead{font-size:15px;line-height:1.62;color:#F6EEED;margin:10px 0 12px;font-weight:500;}
+  .pt-stop-lead b{color:#FF8A95;}
+  .pt-stop-sub{font-size:13px;line-height:1.62;color:#C9B4B2;margin:0 0 18px;}
+  .pt-stop-sub b{color:#F5B301;}
+  .pt-stop-quote{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:1px;color:#8f7a79;margin:16px 0 0;}
 `;
 
 function portalFmtLeft(ms) {
@@ -12472,68 +12478,103 @@ function PortalPage() {
 
   /* ---------- EKRAN: GİRİŞ / QEYDİYYAT ---------- */
   function renderAuth() {
+    const isReg = tab === "register";
     return (
       <div className="pt-card">
-        <div className="pt-hero">
-          <span className="pt-hero-badge">SKYFLIX PREMIUM</span>
-          <img src={HEIST_IMG} alt="SkyFlix" loading="eager" />
-          <div className="pt-hero-txt">
-            <h1>{tab === "login" ? "Hesabınıza daxil olun" : "Qeydiyyatdan keçin"}</h1>
-            <p>{tab === "login" ? "Nömrə və PIN ilə hesabınızın vəziyyətini görün" : "Nömrənizi yazın, PIN təyin edin — hesabınız sizə çatdırılsın"}</p>
+        {isReg ? (
+          <div className="pt-stop-hero">
+            <svg viewBox="0 0 480 234" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="pts-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#150708" />
+                  <stop offset="48%" stopColor="#3a1310" />
+                  <stop offset="80%" stopColor="#7a2a16" />
+                  <stop offset="100%" stopColor="#c8711f" />
+                </linearGradient>
+                <radialGradient id="pts-sun" cx="50%" cy="93%" r="62%">
+                  <stop offset="0%" stopColor="#FFE9A8" stopOpacity="0.95" />
+                  <stop offset="28%" stopColor="#F7C948" stopOpacity="0.72" />
+                  <stop offset="62%" stopColor="#E0A000" stopOpacity="0.16" />
+                  <stop offset="100%" stopColor="#E0A000" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="pts-ray" x1="0" y1="1" x2="0" y2="0">
+                  <stop offset="0%" stopColor="#FFE9A8" stopOpacity="0.45" />
+                  <stop offset="100%" stopColor="#FFE9A8" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <rect width="480" height="234" fill="url(#pts-sky)" />
+              <g opacity="0.5">
+                <polygon points="240,212 206,8 232,0 240,0" fill="url(#pts-ray)" />
+                <polygon points="240,212 274,8 248,0 240,0" fill="url(#pts-ray)" />
+                <polygon points="240,212 150,36 186,18" fill="url(#pts-ray)" opacity="0.6" />
+                <polygon points="240,212 330,36 294,18" fill="url(#pts-ray)" opacity="0.6" />
+              </g>
+              <ellipse className="pt-stop-sun" cx="240" cy="216" rx="310" ry="172" fill="url(#pts-sun)" />
+              <path d="M0,234 L0,150 L80,100 L150,145 L230,78 L320,150 L400,112 L480,160 L480,234 Z" fill="#2a1012" opacity="0.9" />
+              <path d="M0,234 L0,186 L70,150 L140,190 L215,120 L240,138 L300,94 L360,170 L440,150 L480,195 L480,234 Z" fill="#140a0b" />
+              <line x1="300" y1="94" x2="300" y2="70" stroke="#F5B301" strokeWidth="2.5" strokeLinecap="round" />
+              <path d="M300,71 L317,77 L300,83 Z" fill="#FF3B4E" />
+              <g fill="#F7C948">
+                <circle className="em" cx="120" cy="120" r="1.7" />
+                <circle className="em" cx="180" cy="88" r="1.2" />
+                <circle className="em" cx="350" cy="108" r="1.8" />
+                <circle className="em" cx="402" cy="66" r="1.2" />
+                <circle className="em" cx="262" cy="56" r="1.4" />
+                <circle className="em" cx="90" cy="66" r="1" />
+                <circle className="em" cx="432" cy="128" r="1.4" />
+                <circle className="em" cx="158" cy="150" r="1.2" />
+                <circle className="em" cx="372" cy="150" r="1.3" />
+              </g>
+            </svg>
+            <span className="pt-stop-badge">SKYFLIX AZERBAYCAN</span>
+            <h2 className="pt-stop-head">HƏLƏ HƏR ŞEY<br />BİTMƏDİ — <span className="g">AYAQDAYIQ!</span></h2>
           </div>
-        </div>
+        ) : (
+          <div className="pt-hero">
+            <span className="pt-hero-badge">SKYFLIX PREMIUM</span>
+            <img src={HEIST_IMG} alt="SkyFlix" loading="eager" />
+            <div className="pt-hero-txt">
+              <h1>Hesabınıza daxil olun</h1>
+              <p>Nömrə və PIN ilə hesabınızın vəziyyətini görün</p>
+            </div>
+          </div>
+        )}
 
         <div className="pt-tabs">
           <button className={`pt-tab ${tab === "login" ? "on" : ""}`} onClick={() => { setTab("login"); setErr(""); }}>Giriş</button>
-          <button className={`pt-tab ${tab === "register" ? "on" : ""}`} onClick={() => { setTab("register"); setErr(""); }}>Qeydiyyat</button>
+          <button className={`pt-tab ${isReg ? "on" : ""}`} onClick={() => { setTab("register"); setErr(""); }}>Qeydiyyat</button>
         </div>
 
         <div className="pt-body">
-          {err && <div className="pt-err">{err}</div>}
-
-          <div className="pt-field">
-            <p className="pt-lbl">WhatsApp nömrəniz</p>
-            <input className="pt-input" type="tel" inputMode="tel" placeholder="+994 __ ___ __ __" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          </div>
-
-          <div className="pt-field">
-            <p className="pt-lbl">{tab === "login" ? "PIN kodunuz" : "4 rəqəmli PIN təyin edin"}</p>
-            <input className="pt-input pt-pin" type="tel" inputMode="numeric" placeholder="••••" value={pin} onChange={(e) => onPin(e.target.value)} maxLength={4} />
-            <p className="pt-hint">{tab === "login" ? "Hesabınıza keçid üçün yalnız bu PIN lazımdır." : "Bu PIN kabinetinizə girişiniz üçün istifadə olunacaq. Yadda saxlayın."}</p>
-          </div>
-
-          {tab === "register" && (
+          {isReg ? (
+            <div className="pt-stop-body">
+              <p className="pt-stop-lead">
+                Hal-hazırda bütün dünyada Netflix hesablarının bağlanması baş verib — bu səbəbdən satışlar <b>müvəqqəti dayandırılıb</b>.
+              </p>
+              <p className="pt-stop-sub">
+                Əgər aktiv abunəliyiniz varsa, zəhmət olmasa <b>Giriş</b> bölməsinə daxil olub <b>&ldquo;kompensasiya&rdquo;</b> şərtlərinə baxaraq abunəliyiniz üçün müraciət edə bilərsiniz.
+              </p>
+              <button className="pt-btn gold" onClick={() => { setTab("login"); setErr(""); }}>Giriş bölməsinə keç →</button>
+              <p className="pt-stop-quote">Göstərdiyiniz etimad üçün təşəkkürlər 🤍</p>
+            </div>
+          ) : (
             <>
-              <button className={`pt-rules-tg ${rulesOpen ? "open" : ""}`} onClick={() => setRulesOpen((v) => !v)}>
-                <span style={{ display: "flex", alignItems: "center", gap: 8 }}><FileText size={16} /> İstifadəçi şərtləri</span>
-                <ChevronDown size={18} className="cv" />
-              </button>
-              {rulesOpen && (
-                <div className="pt-rules-scroll">
-                  {RULE_GROUPS_AZ.map((g, gi) => (
-                    <div className="pt-cgroup" key={"o" + gi}>
-                      <div className="pt-cgroup-h">{g.heading}</div>
-                      {g.items.map((it, ii) => (<p className="pt-cline" key={ii}><span className="pt-cnum">{it.n}</span>{it.text}</p>))}
-                    </div>
-                  ))}
-                  {CONTRACT_EXTRA_GROUPS.map((g, gi) => (
-                    <div className="pt-cgroup" key={"n" + gi}>
-                      <div className="pt-cgroup-h">{g.heading}</div>
-                      {g.items.map((it, ii) => (<p className="pt-cline" key={ii}><span className="pt-cdot">•</span>{it}</p>))}
-                    </div>
-                  ))}
-                </div>
-              )}
-              <label className="pt-agree">
-                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                <span>Xidmət şərtlərini qəbul edirəm.</span>
-              </label>
+              {err && <div className="pt-err">{err}</div>}
+
+              <div className="pt-field">
+                <p className="pt-lbl">WhatsApp nömrəniz</p>
+                <input className="pt-input" type="tel" inputMode="tel" placeholder="+994 __ ___ __ __" value={phone} onChange={(e) => setPhone(e.target.value)} />
+              </div>
+
+              <div className="pt-field">
+                <p className="pt-lbl">PIN kodunuz</p>
+                <input className="pt-input pt-pin" type="tel" inputMode="numeric" placeholder="••••" value={pin} onChange={(e) => onPin(e.target.value)} maxLength={4} />
+                <p className="pt-hint">Hesabınıza keçid üçün yalnız bu PIN lazımdır.</p>
+              </div>
+
+              <button className="pt-btn" disabled={busy} onClick={doLogin}>{busy ? "Yoxlanılır..." : "Daxil ol"}</button>
             </>
           )}
-
-          {tab === "login"
-            ? <button className="pt-btn" disabled={busy} onClick={doLogin}>{busy ? "Yoxlanılır..." : "Daxil ol"}</button>
-            : <button className="pt-btn" onClick={doRegister}>Davam et →</button>}
         </div>
       </div>
     );
