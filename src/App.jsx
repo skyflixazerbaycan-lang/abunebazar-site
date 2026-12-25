@@ -10322,128 +10322,6 @@ const ProductTicker = React.memo(function ProductTicker({ products }) {
   );
 });
 
-/* ===================== INTRO VIDEO (Prezidentə təbrik) ===================== */
-const INTRO_SRC = "/intro/skyflix-intro.mp4";
-const INTRO_POSTER = "/intro/skyflix-intro-poster.jpg";
-const INTRO_KEY = "skyflix_intro_prez24";
-
-// Hər girişdə (hər səhifə yüklənməsində) bir dəfə göstər. Daxili keçidlərdə (əsas sayt ↔ #hesabgiris)
-// təkrar oynatmasın deyə yüklənmə başına modul bayrağı saxlanılır; yeniləmədə sıfırlanır → yenidən açılır.
-let introShownThisLoad = false;
-function useIntroGate() {
-  const [show, setShow] = useState(() => !introShownThisLoad);
-  useEffect(() => { introShownThisLoad = true; }, []);
-  const close = () => { introShownThisLoad = true; setShow(false); };
-  return [show, close];
-}
-
-const INTRO_CSS = `
-  .iv-wrap{position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;animation:ivIn .3s ease;}
-  .iv-wrap.out{animation:ivOut .46s ease forwards;}
-  @keyframes ivIn{from{opacity:0}to{opacity:1}}
-  @keyframes ivOut{to{opacity:0;visibility:hidden}}
-  .iv-stage{position:relative;width:100%;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#000;}
-  .iv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;}
-  .iv-sound{position:absolute;top:16px;right:14px;z-index:6;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);-webkit-tap-highlight-color:transparent;}
-  .iv-tap{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:6;background:rgba(0,0,0,.62);border:1px solid rgba(245,179,1,.5);color:#F5B301;font-size:12px;font-weight:700;padding:7px 14px;border-radius:999px;backdrop-filter:blur(6px);white-space:nowrap;animation:ivPulse 1.5s ease-in-out infinite;}
-  @keyframes ivPulse{0%,100%{opacity:.7}50%{opacity:1}}
-  .iv-grad{position:absolute;left:0;right:0;bottom:0;height:48%;z-index:2;background:linear-gradient(180deg,transparent,rgba(0,0,0,.92));pointer-events:none;}
-  .iv-cap{position:absolute;left:18px;right:18px;bottom:104px;z-index:3;text-align:center;}
-  .iv-cap .k{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#F5B301;font-weight:800;margin:0 0 7px;text-shadow:0 2px 10px rgba(0,0,0,.95);}
-  .iv-cap .t{font-family:'Space Grotesk',sans-serif;font-weight:800;font-size:18.5px;line-height:1.28;color:#fff;margin:0;text-shadow:0 2px 16px rgba(0,0,0,.98);}
-  .iv-flag{display:inline-block;margin-top:9px;height:5px;width:72px;border-radius:3px;background:linear-gradient(90deg,#0098C3 0 33.33%,#EF3340 33.33% 66.66%,#00AE65 66.66% 100%);}
-  .iv-adbar{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px 16px;}
-  .iv-adtag{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#eee;text-shadow:0 1px 6px rgba(0,0,0,.9);}
-  .iv-adtag .dot{background:#F5B301;color:#1a1008;font-size:10px;font-weight:800;letter-spacing:1px;padding:3px 8px;border-radius:5px;}
-  .iv-count{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#eee;text-shadow:0 1px 6px rgba(0,0,0,.9);background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.14);padding:7px 12px;border-radius:10px;backdrop-filter:blur(6px);}
-  .iv-count b{font-family:'Space Grotesk',sans-serif;font-weight:800;color:#F5B301;font-size:15px;min-width:13px;text-align:center;}
-  .iv-prog{position:absolute;left:0;right:0;bottom:0;height:3px;z-index:6;background:rgba(255,255,255,.16);}
-  .iv-prog i{display:block;height:100%;background:linear-gradient(90deg,#FF3B4E,#F5B301);transition:width .25s linear;}
-`;
-
-function IntroVideo({ onDone }) {
-  const vref = useRef(null);
-  const [rem, setRem] = useState(null);
-  const [muted, setMuted] = useState(true);
-  const [closing, setClosing] = useState(false);
-  const [prog, setProg] = useState(0);
-  const doneRef = useRef(false);
-
-  // Sayt mahnısını (və açıq olan digər səsləri) intro boyu saxla
-  useEffect(() => {
-    try { nySetHold(true); } catch (e) {}
-    try { document.querySelectorAll("video,audio").forEach((m) => { if (m !== vref.current) { try { m.pause(); } catch (e) {} } }); } catch (e) {}
-    return () => { try { nySetHold(false); } catch (e) {} };
-  }, []);
-
-  const finish = () => {
-    if (doneRef.current) return;
-    doneRef.current = true;
-    try { if (vref.current) { vref.current.pause(); vref.current.muted = true; } } catch (e) {}
-    setClosing(true);
-    setTimeout(() => { try { nySetHold(false); } catch (e) {} onDone(); }, 460);
-  };
-
-  // Səsli autoplay cəhdi → alınmasa səssiz başlat, ilk toxunuşda səsi aç (YouTube məntiqi)
-  useEffect(() => {
-    const v = vref.current; if (!v) return;
-    v.playsInline = true;
-    v.muted = false;
-    const p = v.play();
-    if (p && p.catch) p.catch(() => { try { v.muted = true; setMuted(true); v.play().catch(() => {}); } catch (e) {} });
-    const t = setTimeout(() => { try { setMuted(!!v.muted); } catch (e) {} }, 350);
-    const unmute = () => {
-      try { v.muted = false; setMuted(false); const pp = v.play(); if (pp && pp.catch) pp.catch(() => {}); } catch (e) {}
-      off();
-    };
-    const off = () => {
-      window.removeEventListener("pointerdown", unmute, true);
-      window.removeEventListener("touchstart", unmute, true);
-      window.removeEventListener("keydown", unmute, true);
-    };
-    window.addEventListener("pointerdown", unmute, true);
-    window.addEventListener("touchstart", unmute, true);
-    window.addEventListener("keydown", unmute, true);
-    return () => { clearTimeout(t); off(); };
-  }, []);
-
-  const onTime = () => {
-    const v = vref.current; if (!v || !v.duration) return;
-    setRem(Math.max(0, Math.ceil(v.duration - v.currentTime)));
-    setProg(Math.min(100, (v.currentTime / v.duration) * 100));
-  };
-
-  function toggleSound(e) {
-    if (e) e.stopPropagation();
-    const v = vref.current; if (!v) return;
-    const nm = !v.muted; v.muted = nm; setMuted(nm);
-    if (!nm) { try { v.play().catch(() => {}); } catch (er) {} }
-  }
-
-  return (
-    <div className={"iv-wrap" + (closing ? " out" : "")}>
-      <style>{INTRO_CSS}</style>
-      <div className="iv-stage">
-        <video ref={vref} className="iv-video" src={INTRO_SRC} poster={INTRO_POSTER}
-          autoPlay playsInline preload="auto" onTimeUpdate={onTime} onEnded={finish} />
-        <button className="iv-sound" onClick={toggleSound} aria-label="Səs">{muted ? "🔇" : "🔊"}</button>
-        {muted && <div className="iv-tap">🔊 Səs üçün toxunun</div>}
-        <div className="iv-grad" />
-        <div className="iv-cap">
-          <p className="k">SkyFlix Azerbaycan ailəsi adından</p>
-          <p className="t">Cənab Prezidentimiz İlham Əliyevi<br />doğum günü münasibətilə təbrik edirik!</p>
-          <span className="iv-flag" />
-        </div>
-        <div className="iv-adbar">
-          <div className="iv-adtag"><span className="dot">💌 Təbrik məktubu</span></div>
-          {rem != null && <div className="iv-count">Bağlanmasına son <b>{rem}</b> san</div>}
-        </div>
-        <div className="iv-prog"><i style={{ width: prog + "%" }} /></div>
-      </div>
-    </div>
-  );
-}
-
 function MainApp() {
   useGoogleFonts();
   const [page, go] = useHashRoute();
@@ -10693,11 +10571,9 @@ function MainApp() {
     setMenuOpen(false);
   };
 
-  const [introOn, introDone] = useIntroGate();
 
   return (
     <div className={`ab-root ${theme === "dark" ? "dark" : ""}${HALLOWEEN ? " hw-on" : ""}${VICTORY ? " vc-on" : ""}${NEWYEAR ? " ny-on" : ""} hx-on`}>
-      {introOn && <IntroVideo onDone={introDone} />}
       {HALLOWEEN && <HalloweenFX noDemon />}
       {VICTORY && <VictoryFX />}
       {NEWYEAR && <NewYearFX soft />}
@@ -12410,7 +12286,6 @@ function PortalPage() {
   const [ready, setReady] = useState(null);        // {slug, phone, pin}
   const [now, setNow] = useState(Date.now());
   const [vids, setVids] = useState([]);
-  const [introOn, introDone] = useIntroGate();
 
   useEffect(() => {
     document.title = "Hesab girişi — SkyFlix";
@@ -12725,7 +12600,6 @@ function PortalPage() {
   return (
     <div className={"pt-root" + (HALLOWEEN ? " hw-on" : "") + (VICTORY ? " vc-on" : "") + (NEWYEAR ? " ny-on" : "")}>
       <style>{PORTAL_CSS}</style>
-      {introOn && <IntroVideo onDone={introDone} />}
       {HALLOWEEN && <HalloweenFX />}
       {VICTORY && <VictoryFX />}
       {VICTORY && <VictoryMusic />}
