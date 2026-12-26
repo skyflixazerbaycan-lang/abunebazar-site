@@ -7783,8 +7783,20 @@ function SharedAccountsAdmin() {
   }
 
   async function loadPlatformSwitches() {
-    const { data } = await supabase.from("platform_switches").select("*").order("accepted_at", { ascending: false });
-    setPlatformSwitches(data || []);
+    // Supabase sorğusu maks. 1000 sətir qaytarır — hamısını səhifə-səhifə gətir
+    const all = [];
+    const PAGE = 1000;
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from("platform_switches")
+        .select("*")
+        .order("accepted_at", { ascending: false })
+        .range(from, from + PAGE - 1);
+      if (error || !data || data.length === 0) break;
+      all.push(...data);
+      if (data.length < PAGE) break;
+    }
+    setPlatformSwitches(all);
     try {
       const { data: st } = await supabase.from("settings").select("value").eq("key", "platform_switch_on").maybeSingle();
       setPsEnabled(!!st && ["1", "true", "on"].includes(String(st.value).toLowerCase()));
